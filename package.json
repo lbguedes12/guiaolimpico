@@ -7,7 +7,7 @@
     "db:local": "wrangler d1 migrations apply mmo-brasilia --local",
     "seed:local": "node scripts/importar.mjs",
     "check": "node --check src/worker.js && node --check src/auth.js && node --check public/script.js && node --check public/admin.js && node --check scripts/importar.mjs",
-    "test": "node scripts/verificar-local.mjs"
+    "test": "node --test tests/migracao.test.js && node scripts/verificar-local.mjs"
   },
   "devDependencies": {
     "wrangler": "4.168.0"

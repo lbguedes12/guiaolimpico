@@ -19,20 +19,29 @@ function cookie(request, value, age) {
   return COOKIE + '=' + value + '; Path=/api/admin; HttpOnly; SameSite=Strict; Max-Age=' + age + secure;
 }
 
-async function tokenHash(request) {
-  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)mmo_sessao=([a-f0-9-]{73})(?=;|$)/);
-  return match ? digest(match[1]) : null;
+function validSecret(password) {
+  return typeof password === 'string' && password.length >= 16 && password.length <= 512;
 }
 
-export async function authenticated(request, db) {
-  const hash = await tokenHash(request);
+async function sessionKey(token, password) {
+  return digest(JSON.stringify(['mmo-session-v2', password, token]));
+}
+
+async function tokenHash(request, password) {
+  if (!validSecret(password)) return null;
+  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)mmo_sessao=([a-f0-9-]{73})(?=;|$)/);
+  return match ? sessionKey(match[1], password) : null;
+}
+
+export async function authenticated(request, env) {
+  const hash = await tokenHash(request, env.ADMIN_PASSWORD);
   if (!hash) return false;
-  return !!(await db.prepare('SELECT 1 FROM sessoes WHERE token = ? AND expira > ?')
+  return !!(await env.DB.prepare('SELECT 1 FROM sessoes WHERE token = ? AND expira > ?')
     .bind(hash, Math.floor(Date.now() / 1000)).first());
 }
 
 export async function login(request, env, password) {
-  if (typeof env.ADMIN_PASSWORD !== 'string' || env.ADMIN_PASSWORD.length < 16) return { status: 503 };
+  if (!validSecret(env.ADMIN_PASSWORD)) return { status: 503 };
   const now = Math.floor(Date.now() / 1000);
   const window = now - now % 600;
   const key = await digest(request.headers.get('CF-Connecting-IP') || 'local');
@@ -48,15 +57,15 @@ export async function login(request, env, password) {
 
   const token = crypto.randomUUID() + '-' + crypto.randomUUID();
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO sessoes (token, expira) VALUES (?, ?)').bind(await digest(token), now + SESSION_SECONDS),
+    env.DB.prepare('INSERT INTO sessoes (token, expira) VALUES (?, ?)').bind(await sessionKey(token, env.ADMIN_PASSWORD), now + SESSION_SECONDS),
     env.DB.prepare('DELETE FROM sessoes WHERE expira <= ?').bind(now),
     env.DB.prepare('DELETE FROM tentativas WHERE chave = ? OR janela < ?').bind(key, window - 3600)
   ]);
   return { status: 200, cookie: cookie(request, token, SESSION_SECONDS) };
 }
 
-export async function logout(request, db) {
-  const hash = await tokenHash(request);
-  if (hash) await db.prepare('DELETE FROM sessoes WHERE token = ?').bind(hash).run();
+export async function logout(request, env) {
+  const hash = await tokenHash(request, env.ADMIN_PASSWORD);
+  if (hash) await env.DB.prepare('DELETE FROM sessoes WHERE token = ?').bind(hash).run();
   return cookie(request, '', 0);
 }

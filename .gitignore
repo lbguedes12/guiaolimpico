@@ -11,3 +11,4 @@ node_modules/
 *.log
 .codex/
 .npmrc
+wrangler.demo.local.jsonc

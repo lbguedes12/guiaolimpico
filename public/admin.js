@@ -1,4 +1,4 @@
-import { secoes } from './campos.js';
+import { secoes, tiposEvento } from './campos.js';
 
 const $ = id => document.getElementById(id);
 const loginForm = $('login');
@@ -26,11 +26,12 @@ async function api(path, method = 'GET', body) {
     method, cache: 'no-store',
     ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   });
-  const data = await response.json();
+  const data = await response.json().catch(() => null);
   if (!response.ok) {
     if (response.status === 401 && path !== 'entrar') mostrarLogin();
-    throw new Error(data.erro || 'Não foi possível concluir a operação.');
+    throw new Error(data?.erro || 'Não foi possível concluir a operação.');
   }
+  if (data === null) throw new Error('O servidor retornou uma resposta inválida.');
   return data;
 }
 
@@ -44,7 +45,11 @@ function mostrarLogin() {
 }
 
 function detalhe(row) {
-  if (atual === 'eventos') return [referencias.olimpiadas?.find(item => item.id === row.olimpiadaId)?.nome, row.data || 'Data a confirmar'].filter(Boolean).join(' · ');
+  if (atual === 'eventos') {
+    const periodo = [row.dataInicio, row.dataFim].filter(Boolean).map(data => data.split('-').reverse().join('/'));
+    return [tiposEvento[row.tipo], referencias.olimpiadas?.find(item => item.id === row.olimpiadaId)?.nome,
+      periodo.join(' a ') || row.data || 'Data a confirmar'].filter(Boolean).join(' · ');
+  }
   if (atual === 'etapas') return [referencias.trilhas?.find(item => item.id === row.trilhaId)?.nome, 'Etapa ' + row.ordem].filter(Boolean).join(' · ');
   return row.area || row.sigla || '';
 }
@@ -56,7 +61,7 @@ function render() {
   list.replaceChildren();
   const section = secoes[atual];
   for (const row of registros) {
-    const name = row[section.nome] || (row.tipo === 'prova' ? 'Prova' : 'Resultado');
+    const name = row[section.nome] || (atual === 'vagas' ? row.sigla : tiposEvento[row.tipo]);
     const secondary = detalhe(row);
     if (term && !norma(name + ' ' + secondary).includes(term)) continue;
     const li = document.createElement('li');
@@ -118,10 +123,12 @@ async function carregar(section = atual, message = '') {
 function campo([name, label, kind = 'text', required = false], value) {
   const group = document.createElement('label');
   group.textContent = label;
-  const choices = kind === 'tipoEvento' ? [{ id: 'prova', nome: 'Prova' }, { id: 'resultado', nome: 'Resultado' }] : referencias[kind];
+  const choices = kind === 'tipoEvento'
+    ? Object.entries(tiposEvento).map(([id, nome]) => ({ id, nome }))
+    : referencias[kind];
   const input = document.createElement(choices ? 'select' : kind === 'textarea' ? 'textarea' : 'input');
   input.name = name;
-  input.required = required;
+  input.required = required && name !== 'universidade';
   if (choices) {
     input.add(new Option('Selecione', ''));
     for (const item of choices) input.add(new Option(item.nome, item.id));
@@ -133,7 +140,7 @@ function campo([name, label, kind = 'text', required = false], value) {
     if (kind === 'number') input.min = required ? '1' : '0';
     else input.maxLength = 800;
   }
-  if (name === 'data') input.placeholder = 'DD/MM/AAAA ou período';
+  if (name === 'data') input.placeholder = 'Mantenha vazio para datas ainda não definidas';
   input.value = value ?? '';
   group.append(input);
   return group;

@@ -5,8 +5,10 @@ export const secoes = {
       ['nome', 'Nome', 'text', true], ['area', 'Área do conhecimento', 'text', true],
       ['publico', 'Público-alvo'], ['inscricao', 'Forma de inscrição'],
       ['inicio', 'Abertura das inscrições', 'date'], ['termino', 'Encerramento das inscrições', 'date'],
+      ['organizacao', 'Organização responsável'],
       ['site', 'Site oficial', 'url'], ['instagram', 'Instagram', 'url'],
-      ['obs', 'Observações (uma por linha)', 'textarea'], ['detalhes', 'Detalhes', 'textarea'],
+      ['regulamento', 'Regulamento ou material de referência', 'url'],
+      ['obs', 'Observações (uma por linha)', 'textarea'], ['detalhes', 'Descrição ou detalhes', 'textarea'],
       ['ordem', 'Ordem no catálogo', 'number']
     ]
   },
@@ -14,7 +16,8 @@ export const secoes = {
     titulo: 'Calendário Olímpico', singular: 'Evento', nome: 'fase',
     campos: [
       ['olimpiadaId', 'Olimpíada', 'olimpiadas', true], ['tipo', 'Tipo', 'tipoEvento', true],
-      ['fase', 'Fase ou título'], ['data', 'Data ou período'],
+      ['fase', 'Fase ou título'], ['dataInicio', 'Data inicial', 'date'], ['dataFim', 'Data final', 'date'],
+      ['data', 'Texto da data de origem (opcional)'],
       ['publico', 'Público-alvo'], ['local', 'Local'], ['horario', 'Horário'],
       ['site', 'Link oficial', 'url'], ['instagram', 'Instagram', 'url']
     ]
@@ -46,4 +49,8 @@ export const secoes = {
       ['nome', 'Nome', 'text', true], ['tipo', 'Tipo'], ['observacao', 'Observação', 'textarea']
     ]
   }
+};
+
+export const tiposEvento = {
+  prova: 'Prova', resultado: 'Resultado', etapa: 'Etapa', outro: 'Outra data'
 };

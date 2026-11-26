@@ -118,7 +118,7 @@ function marcadorFeminino(valor) {
   return ['sim', 's', 'x', '1', 'ok', 'true', 'verdadeiro', 'feminina', 'olimpiada feminina', 'competicao feminina', 'exclusiva para meninas'].includes(chave);
 }
 
-export function parseTabela(tipo, text) {
+export function parseTabela(tipo, text, aoIgnorar = () => {}) {
   const { campos, obrigatorios, linhas = obrigatorios, fim, transformar } = TABELAS[tipo];
   const rows = parseCSVRows(text);
   let indices;
@@ -138,6 +138,7 @@ export function parseTabela(tipo, text) {
     const linha = Object.fromEntries(campos.map(campo => [campo, (row[indices[campo]] || '').trim()]));
     if (fim?.(linha)) break;
     if (linhas.every(campo => linha[campo])) itens.push(transformar ? transformar(linha) : linha);
+    else aoIgnorar(linha);
   }
   return itens;
 }

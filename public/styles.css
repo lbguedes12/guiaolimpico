@@ -999,6 +999,8 @@
 .cal-tipos [data-tipo="inscricao"] { --tipo-cor: var(--cal-inscricao); }
 .cal-tipos [data-tipo="prova"] { --tipo-cor: var(--cal-prova); }
 .cal-tipos [data-tipo="resultado"] { --tipo-cor: var(--cal-resultado); }
+.cal-tipos [data-tipo="etapa"] { --tipo-cor: var(--tom-tecnologia); }
+.cal-tipos [data-tipo="outro"] { --tipo-cor: var(--dourado-rico); }
 .cal-tipo-tag { color: var(--pc); background: color-mix(in srgb, var(--pc) 11%, white); font-weight: 700; }
 .cal-fontes:not(:empty) { margin-bottom: 16px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: .85rem; }
 .cal-fontes .chip { margin-top: 8px; }

@@ -2,7 +2,9 @@ import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { parseArgs } from 'node:util';
 import { parseTabela } from './csv.mjs';
+import { dataISOCompleta, periodoISOCompleto } from '../src/datas.js';
 
 const source = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQbdaiNMn6EAiiKYZ7B9jr7P8PIGYBE_lQlPhP6q7ruKbGMOkARZHie-YqC04d8w4eT6AG9EOHjL5B_/pub';
 const tabs = {
@@ -10,7 +12,14 @@ const tabs = {
   vagas: 398381555, trilhas: 974166309, etapas: 884822489
 };
 
-const folder = process.argv[2];
+const { positionals, values } = parseArgs({ allowPositionals: true, options: {
+  sql: { type: 'string' }, 'persist-to': { type: 'string' }
+} });
+if (positionals.length > 1 || values.sql && values['persist-to']) {
+  throw new Error('Uso: node scripts/importar.mjs [pasta-csv] [--persist-to pasta | --sql arquivo]');
+}
+const [folder] = positionals;
+const ignoradas = {};
 const tables = Object.fromEntries(await Promise.all(Object.entries(tabs).map(async ([name, gid]) => {
   let csv;
   if (folder) {
@@ -20,7 +29,8 @@ const tables = Object.fromEntries(await Promise.all(Object.entries(tabs).map(asy
     if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
     csv = await response.text();
   }
-  return [name, parseTabela(name, csv)];
+  ignoradas[name] = 0;
+  return [name, parseTabela(name, csv, () => ignoradas[name]++)];
 })));
 
 function key(value) {
@@ -34,10 +44,10 @@ function literal(value) {
 }
 
 function iso(value) {
-  if (!value || /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-  const parts = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (!parts) throw new Error('Confirme a data de inscrição antes de importar: ' + value);
-  return parts[3] + '-' + parts[2] + '-' + parts[1];
+  if (!value) return '';
+  const data = dataISOCompleta(value);
+  if (!data) throw new Error('Confirme a data de inscrição antes de importar: ' + value);
+  return data;
 }
 
 const statements = [
@@ -46,6 +56,9 @@ const statements = [
   ' THEN 0 ELSE 1 END;'
 ];
 const counts = {};
+const eventosPendentes = { prova: 0, resultado: 0 };
+let eventosDuplicados = 0;
+let areasDivergentes = 0;
 function insert(table, row) {
   statements.push('INSERT INTO ' + table + ' (' + Object.keys(row).join(', ') + ') VALUES (' +
     Object.values(row).map(literal).join(', ') + ');');
@@ -57,16 +70,23 @@ for (const [index, item] of tables.olimpiadas.entries()) {
   const { feminina, obs, inicio, termino, ...fields } = item;
   if (olympics.has(key(item.nome))) throw new Error('Nome ambíguo no catálogo: ' + item.nome);
   const id = index + 1;
-  olympics.set(key(item.nome), id);
+  olympics.set(key(item.nome), { id, area: item.area });
   if (feminina) obs.push('Participação exclusiva para meninas.');
   insert('olimpiadas', { id, ...fields, obs: obs.join('\n'), inicio: iso(inicio), termino: iso(termino), ordem: id, publicado: 1 });
 }
 
+const chavesEventos = new Set();
 for (const [collection, tipo] of [['provas', 'prova'], ['resultados', 'resultado']]) {
   for (const { nome, area, ...fields } of tables[collection]) {
-    const id = olympics.get(key(nome));
-    if (!id) throw new Error('Evento sem olimpíada correspondente: ' + nome);
-    insert('eventos', { ...fields, tipo, olimpiadaId: id, publicado: 1 });
+    const olimpiada = olympics.get(key(nome));
+    if (!olimpiada) throw new Error('Evento sem olimpíada correspondente: ' + nome);
+    if (area && key(area) !== key(olimpiada.area)) areasDivergentes++;
+    const periodo = periodoISOCompleto(fields.data);
+    if (!periodo.dataInicio) eventosPendentes[tipo]++;
+    const chave = JSON.stringify([olimpiada.id, tipo, ...Object.values(fields)]);
+    if (chavesEventos.has(chave)) eventosDuplicados++;
+    chavesEventos.add(chave);
+    insert('eventos', { ...fields, ...periodo, tipo, olimpiadaId: olimpiada.id, publicado: 1 });
   }
 }
 
@@ -93,15 +113,21 @@ for (const { trilhaId, ordem, ...fields } of tables.etapas) {
   insert('etapas', { ...fields, trilhaId: id, ordem, publicado: 1 });
 }
 
-const tmp = await mkdtemp(join(tmpdir(), 'mmo-carga-'));
-try {
-  const sql = join(tmp, 'carga.sql');
-  await writeFile(sql, statements.join('\n'), 'utf8');
-  const result = spawnSync(process.execPath, ['node_modules/wrangler/bin/wrangler.js', 'd1', 'execute',
-    'mmo-brasilia', '--local', '--file', sql, '--json'], { encoding: 'utf8' });
-  if (result.error) throw result.error;
-  if (result.status !== 0) throw new Error('Carga inicial não concluída.\n' + result.stderr + result.stdout);
-  console.log({ ...counts, vagasEmRevisao });
-} finally {
-  await rm(tmp, { recursive: true, force: true });
+if (values.sql) {
+  await writeFile(values.sql, statements.join('\n'), { encoding: 'utf8', flag: 'wx' });
+} else {
+  const tmp = await mkdtemp(join(tmpdir(), 'mmo-carga-'));
+  try {
+    const sql = join(tmp, 'carga.sql');
+    await writeFile(sql, statements.join('\n'), 'utf8');
+    const args = ['node_modules/wrangler/bin/wrangler.js', 'd1', 'execute',
+      'mmo-brasilia', '--local', '--file', sql, '--json'];
+    if (values['persist-to']) args.push('--persist-to', values['persist-to']);
+    const result = spawnSync(process.execPath, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error('Carga inicial não concluída.\n' + result.stderr + result.stdout);
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
 }
+console.log(JSON.stringify({ registros: counts, vagasEmRevisao, eventosPendentes, eventosDuplicados, areasDivergentes, ignoradas }, null, 2));

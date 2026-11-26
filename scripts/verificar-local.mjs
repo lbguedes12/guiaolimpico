@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const origin = 'http://127.0.0.1:8787';
-const config = await readFile('.dev.vars', 'utf8');
-const password = config.match(/^ADMIN_PASSWORD=(.+)$/m)?.[1].trim();
+const origin = new URL(process.env.MMO_TEST_ORIGIN || 'http://127.0.0.1:8787').origin;
+assert.equal(new URL(origin).hostname, '127.0.0.1', 'A suíte de escrita é exclusiva de um Worker local.');
+const password = process.env.MMO_TEST_PASSWORD ||
+  (await readFile('.dev.vars', 'utf8')).match(/^ADMIN_PASSWORD=(.+)$/m)?.[1].trim();
 assert.ok(password, 'Configure ADMIN_PASSWORD em .dev.vars.');
 
 let cookie;
@@ -43,23 +44,46 @@ await request('admin/entrar', { method: 'POST', body: { senha: password } });
 assert.equal((await request('admin/sessao')).autenticado, true);
 
 try {
-  const draft = { nome: marker, area: 'Matemática', inicio: '2027-03-01', termino: '2027-03-21', publicado: false };
+  const draft = {
+    nome: marker, area: 'Matemática', inicio: '2027-03-01', termino: '2027-03-21',
+    organizacao: 'Organização de teste', regulamento: 'https://example.org/regulamento', publicado: false
+  };
   const olympic = await create('olimpiadas', draft);
   const proof = await create('eventos', { olimpiadaId: olympic, tipo: 'prova', fase: marker, data: '22/03/2027', publicado: true });
   await create('eventos', { olimpiadaId: olympic, tipo: 'resultado', fase: marker, data: '30/03/2027', publicado: true });
+  const event = { olimpiadaId: olympic, tipo: 'etapa', fase: marker, dataInicio: '2027-03-23', dataFim: '2027-03-24', publicado: true };
+  const stage = await create('eventos', event);
+  const other = await create('eventos', { olimpiadaId: olympic, tipo: 'outro', fase: marker, publicado: true });
+  await request('admin/eventos/' + stage, { method: 'PUT', body: { ...event, dataFim: '2027-03-22' }, expected: 400 });
+  await request('admin/eventos/' + stage, { method: 'PUT', body: { ...event, dataInicio: '' }, expected: 400 });
+  await request('admin/eventos/' + stage, { method: 'PUT', body: { ...event, olimpiadaId: Number.MAX_SAFE_INTEGER }, expected: 409 });
   assert.ok(!(await publicRows('olimpiadas')).some(row => row.id === olympic));
   assert.ok(!(await publicRows('provas')).some(row => row.id === proof));
+  assert.ok(!(await publicRows('eventos')).some(row => row.id === stage || row.id === other));
 
   await request('admin/olimpiadas/' + olympic, { method: 'PUT', body: { ...draft, inicio: '2027-02-30' }, expected: 400 });
   await update('olimpiadas', olympic, { ...draft, nome: marker + ' renomeada', publicado: true });
-  assert.equal((await publicRows('olimpiadas')).find(row => row.id === olympic).inicio, '01/03/2027');
+  const publicOlympic = (await publicRows('olimpiadas')).find(row => row.id === olympic);
+  assert.equal(publicOlympic.inicio, '01/03/2027');
+  assert.equal(publicOlympic.organizacao, draft.organizacao);
+  assert.equal(publicOlympic.regulamento, draft.regulamento);
   assert.equal((await publicRows('provas')).find(row => row.id === proof).nome, marker + ' renomeada');
   assert.ok((await publicRows('resultados')).some(row => row.fase === marker && row.nome === marker + ' renomeada'));
+  const publishedEvents = await publicRows('eventos');
+  assert.equal(publishedEvents.find(row => row.id === stage).olimpiadaId, olympic);
+  assert.equal(publishedEvents.find(row => row.id === stage).dataFim, '2027-03-24');
+  assert.equal(publishedEvents.find(row => row.id === other).dataInicio, '');
+  await update('eventos', stage, { ...event, publicado: false });
+  assert.ok(!(await publicRows('eventos')).some(row => row.id === stage));
   await request('admin/olimpiadas/' + olympic, { method: 'DELETE', expected: 409 });
   await update('olimpiadas', olympic, draft);
   assert.ok(!(await publicRows('provas')).some(row => row.id === proof));
 
   const vacancy = { universidade: marker, sigla: 'QA', edital: 'https://example.org/edital', publicado: true };
+  const incomplete = { sigla: 'QAI', publicado: false };
+  const incompleteId = await create('vagas', incomplete);
+  await request('admin/vagas/' + incompleteId, { method: 'PUT', body: { ...incomplete, publicado: true }, expected: 400 });
+  assert.ok(!(await publicRows('vagas')).some(row => row.id === incompleteId));
   const vacancyId = await create('vagas', vacancy);
   assert.ok((await publicRows('vagas')).some(row => row.id === vacancyId));
   await update('vagas', vacancyId, { ...vacancy, publicado: false });
@@ -81,4 +105,4 @@ try {
   await request('admin/sair', { method: 'POST' });
 }
 await request('admin/olimpiadas', { expected: 401 });
-console.log('OK: sessão, origem, validação, edição, publicação, despublicação, vínculos, exclusão e seis saídas públicas.');
+console.log('OK: sessão, origem, validação, edição, publicação, despublicação, vínculos, exclusão e sete saídas públicas.');

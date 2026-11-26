@@ -184,7 +184,7 @@ function gravarCache(chave, dados) {
 
 function buscarTabela(tipo, forcar = false) {
   if (consultas.has(tipo)) return consultas.get(tipo);
-  const chave = 'mmo_cache_' + tipo + '_d1_v1';
+  const chave = 'mmo_cache_' + tipo + '_d1_v2';
   const emCache = forcar ? null : lerCache(chave);
   if (emCache) return Promise.resolve(emCache);
   const consulta = fetchComRetry('/api/public/' + tipo)
@@ -199,8 +199,7 @@ function buscarTabela(tipo, forcar = false) {
 }
 
 const fetchDados = forcar => buscarTabela('olimpiadas', forcar);
-const fetchProvas = forcar => buscarTabela('provas', forcar);
-const fetchResultados = forcar => buscarTabela('resultados', forcar);
+const fetchEventos = forcar => buscarTabela('eventos', forcar);
 const fetchVagas = forcar => buscarTabela('vagas', forcar);
 const fetchTrilhas = forcar => buscarTabela('trilhas', forcar);
 const fetchEtapas = forcar => buscarTabela('etapas', forcar);
@@ -496,7 +495,8 @@ const LINKS_FICHA = [
   ['site', 'Site oficial', '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>'],
   ['instagram', 'Instagram', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'],
   ['edital', 'Edital', '<path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9zM13 3v6h6M9 13h6M9 17h6"/>'],
-  ['informacoesUrl', 'Mais informações', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>']
+  ['informacoesUrl', 'Mais informações', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>'],
+  ['regulamento', 'Regulamento', '<path d="M6 3h9l3 3v15H6zM9 10h6M9 14h6"/>']
 ];
 
 function iconeLinkFicha(conteudo) {
@@ -529,7 +529,7 @@ function abrirModal(o) {
 
   const participacao = classificarParticipacao(o.inscricao);
   const comoParticipar = participacao === 'inscricao' ? inscricaoLabel(o.inscricao).replace(/^[^\p{L}]+/u, '') : '';
-  let body = htmlCamposFicha([['Público-alvo', o.publico], ['Como participar', comoParticipar]]);
+  let body = htmlCamposFicha([['Público-alvo', o.publico], ['Organização', o.organizacao], ['Como participar', comoParticipar]]);
   if (participacao === 'convite') {
     body += '<p class="ficha-participacao portal-convite">Participação por convite</p>';
   } else if (participacao === 'indefinida') {
@@ -559,12 +559,8 @@ function atualizarCronogramaFicha() {
   const o = modalOlimpiadaAtual;
   if (!secao || !o || !document.getElementById('modalOverlay').classList.contains('aberto')) return;
 
-  // A API pública já usa nome e área do cadastro em provas e resultados.
-  // Só os exiba aqui quando essa combinação apontar para uma única ficha.
-  const mesmoCadastro = item => item.nome === o.nome && item.area === o.area;
-  const nomeUnico = TODOS.filter(mesmoCadastro).length === 1;
   const eventos = eventosCalendario.filter(item => item._periodo &&
-    (item._tipo === 'inscricao' ? item.id === o.id : nomeUnico && mesmoCadastro(item))
+    (item._tipo === 'inscricao' ? item.id : item.olimpiadaId) === o.id
   ).sort((a, b) => a._periodo.inicio - b._periodo.inicio);
 
   const aviso = !calendarioCarregado ? 'Carregando datas…'
@@ -1294,7 +1290,7 @@ function abrirModalProva(idx) {
   if (p.local)   body += `<div class="pm-row">${svgPin}<div class="pm-row-content"><span class="pm-row-label">Local de realização</span><span class="pm-row-value">${esc(p.local)}</span></div></div>`;
   if (p.horario) body += `<div class="pm-row">${svgClock}<div class="pm-row-content"><span class="pm-row-label">Horário</span><span class="pm-row-value">${esc(p.horario)}</span></div></div>`;
 
-  document.getElementById('pmBody').innerHTML = body;
+  document.getElementById('pmBody').innerHTML = body + htmlLinksFicha(p);
   overlay.inert = false;
   overlay.classList.add('aberto');
   document.body.style.overflow = 'hidden';
@@ -1915,6 +1911,8 @@ const TIPOS_CALENDARIO = {
   inscricao: { singular: 'Inscrição', plural: 'Inscrições', cor: 'var(--cal-inscricao)' },
   prova: { singular: 'Prova', plural: 'Provas', cor: 'var(--cal-prova)' },
   resultado: { singular: 'Resultado', plural: 'Resultados', cor: 'var(--cal-resultado)' },
+  etapa: { singular: 'Etapa', plural: 'Etapas', cor: 'var(--tom-tecnologia)' },
+  outro: { singular: 'Outra data', plural: 'Outras datas', cor: 'var(--dourado-rico)' },
 };
 const CAL_EL = Object.fromEntries(
   ['Busca', 'Grade', 'GradeWrap', 'MesTitulo', 'MesSalto', 'Hoje', 'Body', 'Stats', 'Prev', 'Next', 'Fontes', 'IrLista'].map(id => [id, document.getElementById('cal' + id)])
@@ -2030,7 +2028,7 @@ function renderCalendario() {
     (pendentes.length ? `<details class="cal-pendentes"><summary>Datas a confirmar (${pendentes.length})</summary><div class="prova-list">${renderLista(pendentes)}</div></details>` : '');
   const falhas = Object.keys(fontesCalendario).filter(tipo => !fontesCalendario[tipo]);
   Fontes.innerHTML = falhas.length
-    ? `<p>Não foi possível atualizar: ${falhas.map(tipo => TIPOS_CALENDARIO[tipo].plural.toLowerCase()).join(', ')}.</p><button type="button" class="chip" data-tentar-calendario>Tentar novamente</button>`
+    ? `<p>Não foi possível atualizar: ${falhas.map(tipo => tipo === 'eventos' ? 'eventos' : 'inscrições').join(', ')}.</p><button type="button" class="chip" data-tentar-calendario>Tentar novamente</button>`
     : '';
 }
 
@@ -2104,8 +2102,8 @@ CAL_EL.Fontes.addEventListener('click', e => {
 function abrirEventoAgenda(card) {
   const idx = +card.dataset.idx;
   if (card.dataset.tipoEvento === 'inscricao') abrirModal(TODOS[idx]);
-  else if (card.dataset.tipoEvento === 'prova') abrirModalProva(idx);
-  else abrirModalResultado(idx);
+  else if (card.dataset.tipoEvento === 'resultado') abrirModalResultado(idx);
+  else abrirModalProva(idx);
 }
 CAL_EL.Body.addEventListener('click', e => {
   const card = e.target.closest('[data-tipo-evento]');
@@ -2126,29 +2124,36 @@ function carregarCalendario(forcar = false) {
     return Promise.resolve();
   }
   cargaCalendario = (async () => {
-    const [inscricoes, provas, resultados] = await Promise.allSettled([
+    const [inscricoes, eventos] = await Promise.allSettled([
       obterCatalogo(forcar && !catalogoDisponivel),
-      fetchProvas(forcar && !fontesCalendario.prova),
-      fetchResultados(forcar && !fontesCalendario.resultado)
+      fetchEventos(forcar && !fontesCalendario.eventos)
     ]);
     fontesCalendario = {
       inscricao: inscricoes.status === 'fulfilled',
-      prova: provas.status === 'fulfilled',
-      resultado: resultados.status === 'fulfilled'
+      eventos: eventos.status === 'fulfilled'
     };
-    if (fontesCalendario.prova) PROVAS_TODAS = prepararEventos(provas.value, 'prova');
-    if (fontesCalendario.resultado) RESULTADOS_TODOS = prepararEventos(resultados.value, 'resultado');
+    if (fontesCalendario.eventos) {
+      PROVAS_TODAS = prepararEventos(eventos.value.filter(item => item.tipo !== 'resultado'));
+      RESULTADOS_TODOS = prepararEventos(eventos.value.filter(item => item.tipo === 'resultado'));
+    }
     calendarioCarregado = true;
     montarAgenda();
   })().finally(() => { cargaCalendario = null; });
   return cargaCalendario;
 }
 
-function prepararEventos(itens, tipo) {
-  return itens.map((item, _idx) => ({
-    ...item, _idx, _tipo: tipo, _periodo: parsePeriodoProva(item.data),
-    _busca: norm([item.nome, item.area, item.fase, item.local].filter(Boolean).join(' '))
-  }));
+function prepararEventos(itens) {
+  return itens.map((item, _idx) => {
+    const inicio = parseDateBR(item.dataInicio);
+    const fim = parseDateBR(item.dataFim);
+    const periodo = inicio
+      ? { inicio, fim, eRange: !!fim && +fim !== +inicio }
+      : /\b\d{4}\b/.test(item.data) ? parsePeriodoProva(item.data) : null;
+    return {
+      ...item, _idx, _tipo: item.tipo, _periodo: periodo,
+      _busca: norm([item.nome, item.area, item.fase, item.local].filter(Boolean).join(' '))
+    };
+  });
 }
 
 document.addEventListener('visibilitychange', () => {
