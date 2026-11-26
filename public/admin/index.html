@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administração · MMO Brasília</title>
+  <link rel="icon" href="/imagens/logo-painel.webp">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <a href="/" class="marca"><img src="/imagens/logo-painel.webp" width="38" height="38" alt=""> MMO Brasília</a>
+      <div class="topo-acoes"><a href="/">Ver site</a><button id="sair" type="button" hidden>Sair</button></div>
+    </div>
+  </header>
+  <main class="container">
+    <h1>Administração</h1>
+    <p id="status" role="status" aria-live="polite">Verificando sessão…</p>
+    <form id="login" class="editor login" hidden>
+      <h2>Entrar no painel</h2>
+      <label>Senha <input name="senha" type="password" required maxlength="512" autocomplete="current-password"></label>
+      <button class="primario">Entrar</button>
+    </form>
+    <div id="painel" hidden>
+      <nav id="abas" aria-label="Seções administrativas"></nav>
+      <section aria-labelledby="secao">
+        <div class="secao-topo">
+          <h2 id="secao" tabindex="-1"></h2>
+          <button id="novo" type="button" class="primario"></button>
+        </div>
+        <form id="busca" class="busca" role="search">
+          <label for="termo">Buscar registros</label>
+          <input id="termo" type="search" autocomplete="off">
+        </form>
+        <ul id="registros" class="registros"></ul>
+      </section>
+    </div>
+    <dialog id="dialogo" aria-labelledby="editor-titulo">
+      <form id="editor" class="editor">
+        <h2 id="editor-titulo"></h2>
+        <p id="editor-erro" role="alert" hidden></p>
+        <div id="campos" class="campos"></div>
+        <label class="publicado"><input name="publicado" type="checkbox"> Publicado no site</label>
+        <div class="editor-acoes">
+          <button type="button" id="excluir" class="perigo">Excluir</button>
+          <button type="button" id="cancelar">Cancelar</button>
+          <button class="primario">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

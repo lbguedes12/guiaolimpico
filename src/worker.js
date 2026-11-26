@@ -1,0 +1,186 @@
+import { secoes } from '../public/campos.js';
+import { authenticated, login, logout } from './auth.js';
+
+const reads = {
+  olimpiadas: 'SELECT id, nome, area, publico, inscricao, obs, inicio, termino, site, instagram, detalhes FROM olimpiadas WHERE publicado = 1 ORDER BY ordem, id',
+  provas: 'SELECT e.id, o.nome, o.area, e.fase, COALESCE(NULLIF(e.publico, ?), o.publico) AS publico, e.data, e.local, e.horario FROM eventos e JOIN olimpiadas o ON o.id = e.olimpiadaId WHERE e.publicado = 1 AND o.publicado = 1 AND e.tipo = ? ORDER BY e.id',
+  resultados: 'SELECT e.id, o.nome, o.area, e.fase, e.data, COALESCE(NULLIF(e.site, ?), o.site) AS site, COALESCE(NULLIF(e.instagram, ?), o.instagram) AS instagram FROM eventos e JOIN olimpiadas o ON o.id = e.olimpiadaId WHERE e.publicado = 1 AND o.publicado = 1 AND e.tipo = ? ORDER BY e.id',
+  vagas: 'SELECT id, universidade, sigla, processo, premiacoes, pontuacao, desempate, inicio, termino, site, edital FROM vagas WHERE publicado = 1 ORDER BY id',
+  trilhas: 'SELECT codigo AS id, nome, area, vagasEquipe, descricao, oQueE, comoChegarLa, site, instagram FROM trilhas WHERE publicado = 1 ORDER BY id',
+  etapas: 'SELECT t.codigo AS trilhaId, e.ordem, e.tipo, e.nome, e.observacao FROM etapas e JOIN trilhas t ON t.id = e.trilhaId WHERE e.publicado = 1 AND t.publicado = 1 ORDER BY e.trilhaId, e.ordem'
+};
+
+function json(body, status = 200, headers = {}) {
+  return Response.json(body, { status, headers: {
+    'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers
+  } });
+}
+
+function fail(message, status = 400) {
+  return json({ erro: message }, status);
+}
+
+function dateIsValid(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(+date) && date.toISOString().slice(0, 10) === value;
+}
+
+function publicDate(value) {
+  return value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1');
+}
+
+function validate(section, body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Dados inválidos.');
+  const data = {};
+  for (const [name, label, type, required] of section.campos) {
+    const raw = body[name];
+    const value = typeof raw === 'string' ? raw.trim() : raw;
+    const empty = value === '' || value === null || value === undefined;
+    if (required && empty) throw new Error('Preencha ' + label + '.');
+
+    if (type === 'number' || type === 'trilhas' || type === 'olimpiadas') {
+      const min = required ? 1 : 0;
+      const number = empty ? (name === 'ordem' ? 0 : null) : Number(value);
+      if (!empty && (!/^[0-9]+$/.test(String(value)) || !Number.isSafeInteger(number) || number < min)) {
+        throw new Error(label + ' deve ser um número inteiro válido.');
+      }
+      data[name] = number;
+      continue;
+    }
+
+    const text = empty ? '' : value;
+    if (typeof text !== 'string' || text.length > (type === 'textarea' ? 24000 : 800)) throw new Error(label + ' inválido ou muito longo.');
+    if (type === 'tipoEvento' && !['prova', 'resultado'].includes(text)) throw new Error('Selecione Prova ou Resultado.');
+    if (type === 'date' && text && !dateIsValid(text)) throw new Error(label + ' inválida.');
+    if (type === 'url' && text) {
+      const url = URL.parse(text);
+      if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error(label + ' deve ser um link HTTP ou HTTPS.');
+    }
+    data[name] = text;
+  }
+  if (data.inicio && data.termino && data.inicio > data.termino) throw new Error('O encerramento deve ocorrer após a abertura.');
+  if (typeof body.publicado !== 'boolean') throw new Error('Estado de publicação inválido.');
+  data.publicado = Number(body.publicado);
+  return data;
+}
+
+async function readPublic(db, name) {
+  if (!Object.hasOwn(reads, name)) return fail('Seção inexistente.', 404);
+  let query = db.prepare(reads[name]);
+  if (name === 'provas') query = query.bind('', 'prova');
+  if (name === 'resultados') query = query.bind('', '', 'resultado');
+  const { results } = await query.all();
+  if (name === 'olimpiadas' || name === 'vagas') {
+    for (const row of results) {
+      row.inicio = publicDate(row.inicio);
+      row.termino = publicDate(row.termino);
+    }
+  }
+  if (name === 'olimpiadas') {
+    for (const row of results) row.obs = row.obs.split(/[;\n]/).map(text => text.trim()).filter(Boolean);
+  }
+  if (name === 'vagas') {
+    for (const row of results) {
+      row.pontuacao = row.pontuacao.replaceAll(';', '\n');
+      row.desempate = row.desempate.replaceAll(';', '\n');
+    }
+  }
+  return json(results, 200, { 'Cache-Control': 'public, max-age=30' });
+}
+
+async function readBody(request) {
+  if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) throw new Error('Envie dados em JSON.');
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error('Dados ausentes.');
+  let size = 0;
+  let text = '';
+  const decoder = new TextDecoder();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 200000) {
+      await reader.cancel();
+      throw new Error('Pedido muito grande.');
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  try { return JSON.parse(text + decoder.decode()); }
+  catch { throw new Error('JSON inválido.'); }
+}
+
+async function admin(request, env, path, origin) {
+  const { DB } = env;
+  const method = request.method;
+  if (method !== 'GET' && request.headers.get('Origin') !== origin) return fail('Origem não autorizada.', 403);
+  if (path === 'sessao' && method === 'GET') return json({ autenticado: await authenticated(request, DB) });
+  if (path === 'entrar' && method === 'POST') {
+    let body;
+    try { body = await readBody(request); } catch (error) { return fail(error.message); }
+    const result = await login(request, env, body?.senha);
+    const messages = { 401: 'Senha incorreta.', 429: 'Limite de tentativas atingido. Tente novamente em alguns minutos.', 503: 'A senha administrativa ainda precisa ser configurada.' };
+    return result.cookie ? json({ ok: true }, 200, { 'Set-Cookie': result.cookie }) : fail(messages[result.status], result.status);
+  }
+  if (!(await authenticated(request, DB))) return fail('Entre no painel para continuar.', 401);
+  if (path === 'sair' && method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': await logout(request, DB) });
+
+  const match = path.match(/^([a-z]+)(?:\/([1-9]\d*))?$/);
+  if (!match || !Object.hasOwn(secoes, match[1])) return fail('Rota inexistente.', 404);
+  const table = match[1];
+  const id = match[2] ? Number(match[2]) : null;
+  if (id !== null && !Number.isSafeInteger(id)) return fail('Registro inválido.');
+
+  if (method === 'GET' && id === null) {
+    const order = table === 'olimpiadas' ? 'ordem, id' : table === 'etapas' ? 'trilhaId, ordem' : 'id';
+    const { results } = await DB.prepare('SELECT * FROM ' + table + ' ORDER BY ' + order).all();
+    return json(results);
+  }
+
+  try {
+    if (method === 'DELETE' && id !== null) {
+      const result = await DB.prepare('DELETE FROM ' + table + ' WHERE id = ?').bind(id).run();
+      return result.meta.changes ? json({ ok: true }) : fail('Registro não encontrado.', 404);
+    }
+    if (method === 'POST' && id === null || method === 'PUT' && id !== null) {
+      let record;
+      try { record = validate(secoes[table], await readBody(request)); }
+      catch (error) { return fail(error.message); }
+      const fields = Object.keys(record);
+      const values = Object.values(record);
+      if (id === null) {
+        const query = 'INSERT INTO ' + table + ' (' + fields.join(', ') + ') VALUES (' + fields.map(() => '?').join(', ') + ')';
+        const result = await DB.prepare(query).bind(...values).run();
+        return json({ id: result.meta.last_row_id }, 201);
+      }
+      const query = 'UPDATE ' + table + ' SET ' + fields.map(field => field + ' = ?').join(', ') + ' WHERE id = ?';
+      const result = await DB.prepare(query).bind(...values, id).run();
+      return result.meta.changes ? json({ id }) : fail('Registro não encontrado.', 404);
+    }
+  } catch (error) {
+    const message = String(error?.message);
+    if (message.includes('FOREIGN KEY')) return fail('Confira o vínculo. Para excluir um registro com dependências, mova ou exclua os registros vinculados primeiro.', 409);
+    if (message.includes('UNIQUE')) return fail('O código da trilha ou a posição da etapa já está em uso.', 409);
+    throw error;
+  }
+  return fail('Método não permitido.', 405);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    try {
+      if (url.pathname.startsWith('/api/public/') && request.method === 'GET') {
+        return await readPublic(env.DB, url.pathname.slice('/api/public/'.length));
+      }
+      if (url.pathname.startsWith('/api/admin/')) {
+        return await admin(request, env, url.pathname.slice('/api/admin/'.length), url.origin);
+      }
+      if (url.pathname.startsWith('/api/')) return fail('Rota inexistente.', 404);
+      return await env.ASSETS.fetch(request);
+    } catch (error) {
+      console.error(error);
+      return fail('O serviço está temporariamente indisponível.', 500);
+    }
+  }
+};

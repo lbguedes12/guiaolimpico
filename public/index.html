@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Olimpíadas do Conhecimento — MMO-BSB</title>
+  <meta name="description" content="Guia de Olimpíadas do Conhecimento com prazos de inscrição e calendários — MMO-BSB." />
+  <meta name="theme-color" content="#0c2e1c" />
+
+  <!-- Open Graph / Twitter Card: melhora o preview do link quando compartilhado  -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="MMO-BSB" />
+  <meta property="og:title" content="Olimpíadas do Conhecimento — MMO-BSB" />
+  <meta property="og:description" content="Guia de Olimpíadas do Conhecimento com prazos de inscrição e calendários — MMO-BSB." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Olimpíadas do Conhecimento — MMO-BSB" />
+  <meta name="twitter:description" content="Guia de Olimpíadas do Conhecimento com prazos de inscrição e calendários — MMO-BSB." />
+  <link rel="icon" href="imagens/logo-painel.webp" type="image/webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..800&amp;family=Inter:wght@400..800&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="modo-entrada">
+
+<header>
+  <div class="header-inner">
+  <div class="header-logo-wrap header-voltar-inicio" role="button" tabindex="0" onclick="trocarAba('inicio')" aria-label="Voltar à tela inicial">
+    <div class="header-logo">
+      <img src="imagens/logo-painel.webp" alt="" width="64" height="64" decoding="async"
+           onerror="this.closest('.header-logo').textContent='🏅';">
+    </div>
+    <div class="header-logo-text">
+      <p class="header-titulo">Painel <em>Olímpico</em></p>
+      <p class="header-instituicao">Movimento Meninas Olímpicas Brasília</p>
+    </div>
+  </div>
+  <a class="header-insta" href="https://www.instagram.com/meninasolimpicas.brasilia/" target="_blank" rel="noopener noreferrer" aria-label="Instagram do MMO-BSB">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+    </svg>
+    <span>@meninasolimpicas.brasilia</span>
+  </a>
+  </div>
+</header>
+
+<!-- NAVEGAÇÃO POR ABAS -->
+<nav class="page-nav" role="tablist" aria-label="Áreas do Painel Olímpico">
+  <div class="page-nav-inner">
+    <button class="page-tab" id="tabOlimpiadas" role="tab" aria-selected="false" tabindex="-1" aria-controls="secaoOlimpiadas" onclick="trocarAba('olimpiadas')">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Olimpíadas</span>
+    </button>
+    <button class="page-tab" id="tabCalendario" role="tab" aria-label="Calendário Olímpico" aria-selected="false" tabindex="-1" aria-controls="secaoCalendario" onclick="trocarAba('calendario')">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Calendário<span class="tab-complemento"> Olímpico</span></span>
+    </button>
+    <button class="page-tab" id="tabVagas" role="tab" aria-label="Vagas Olímpicas" aria-selected="false" tabindex="-1" aria-controls="secaoVagas" onclick="trocarAba('vagas')">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5"/></svg>
+      <span>Vagas<span class="tab-complemento"> Olímpicas</span></span>
+    </button>
+    <button class="page-tab" id="tabTrilhas" role="tab" aria-label="Trilhas Internacionais" aria-selected="false" tabindex="-1" aria-controls="secaoTrilhas" onclick="trocarAba('trilhas')">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Trilhas<span class="tab-complemento"> Internacionais</span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- TELA INICIAL (landing page) -->
+<div class="page-section ativa" id="secaoInicio" role="region" aria-label="Tela inicial">
+  <div class="inicio-page">
+    <div class="inicio-hero">
+      <!-- Fallback do brasão: se a imagem não carregar, troca para um
+           SVG de medalha estilizada (fita + disco com estrela), em vez do
+           emoji simples usado no fallback do header. O círculo dourado do
+           .inicio-crest foi desenhado para um ícone geométrico pequeno e
+           centralizado (26x26, ver CSS) — um emoji de fonte varia de
+           proporção/alinhamento vertical entre sistemas o bastante pra
+           destoar desse desenho. stroke="currentColor" herda o dourado
+           (#e0c168) já aplicado ao círculo, sem cor hard-coded.
+           onerror precisa ser 100% autocontido (sem chamar função/variável
+           JS): pode disparar durante o parsing do HTML, antes do <script>
+           no fim do body existir — mesma razão pela qual o fallback do
+           header (mais acima) também é um literal inline, não uma função. -->
+      <span class="inicio-crest" aria-hidden="true">
+        <img src="imagens/logo-painel.webp" alt=""
+             onerror="this.outerHTML='&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M9 2 7 8l3 2&quot;/&gt;&lt;path d=&quot;M15 2l2 6-3 2&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;15&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;M12 11.5l1.1 2.3 2.5.35-1.8 1.75.42 2.5L12 17.25l-2.22 1.15.42-2.5-1.8-1.75 2.5-.35z&quot;/&gt;&lt;/svg&gt;'" />
+      </span>
+      <div class="inicio-hero-conteudo">
+        <h1>Seja bem-vinda ao <em>Painel Olímpico</em></h1>
+        <p class="inicio-instituicao">Movimento Meninas Olímpicas Brasília · MMO-BSB</p>
+        <p class="inicio-descricao">Conheça Olimpíadas, acompanhe datas oficiais e descubra vagas olímpicas e trilhas internacionais.</p>
+      </div>
+    </div>
+
+    <div class="inicio-grid">
+      <button type="button" class="inicio-card" onclick="trocarAba('olimpiadas')" aria-label="Ir para Olimpíadas">
+          <span class="inicio-card-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </span>
+        <span class="inicio-card-title">Olimpíadas</span>
+        <span class="inicio-card-desc">Catálogo de olimpíadas, com área, público-alvo, prazos de inscrição e muito mais — filtre por matéria e encontre a olimpíada certa para você</span>
+        <span class="inicio-card-cta">Explorar catálogo <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+
+      <button type="button" class="inicio-card" onclick="trocarAba('calendario')" aria-label="Ir para Calendário Olímpico">
+          <span class="inicio-card-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </span>
+        <span class="inicio-card-title">Calendário Olímpico</span>
+        <span class="inicio-card-desc">Consulte inscrições, provas e divulgação de resultados em um só lugar. Filtre por tipo e selecione um dia para ver os detalhes.</span>
+        <span class="inicio-card-cta">Ver calendário <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+
+      <button type="button" class="inicio-card" onclick="trocarAba('vagas')" aria-label="Ir para Vagas Olímpicas">
+          <span class="inicio-card-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5"/></svg>
+        </span>
+        <span class="inicio-card-title">Vagas Olímpicas</span>
+        <span class="inicio-card-desc">Lista de universidades brasileiras que oferecem ingresso para medalhistas — descubra onde sua medalha pode virar uma vaga</span>
+        <span class="inicio-card-cta">Ver universidades <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+
+      <button type="button" class="inicio-card" onclick="trocarAba('trilhas')" aria-label="Ir para Trilhas Internacionais">
+          <span class="inicio-card-icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </span>
+        <span class="inicio-card-title">Trilhas Internacionais</span>
+        <span class="inicio-card-desc">Trilhas até as olimpíadas internacionais, por área do conhecimento — descubra os critérios de cada etapa e planeje sua trajetória</span>
+        <span class="inicio-card-cta">Ver trilhas <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+    </div>
+
+    <p class="inicio-footer"><strong>MMO-BSB</strong><br />Levando informações sobre olimpíadas a todas as estudantes</p>
+  </div>
+</div>
+
+<!-- ABA 1: OLIMPÍADAS -->
+<div class="page-section" id="secaoOlimpiadas" role="tabpanel" aria-labelledby="tabOlimpiadas">
+
+<div class="main section-heading">
+  <h1>Olimpíadas</h1>
+  <p>Explore competições científicas por área, público e situação das inscrições.</p>
+</div>
+<div class="controls">
+  <div class="controls-inner">
+    <div class="search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+      </svg>
+      <input id="busca" type="search" placeholder="Buscar olimpíada…" aria-label="Buscar olimpíada" />
+    </div>
+    <div class="sort-wrap" id="sortWrap">
+      <button class="sort-btn" id="sortBtn" onclick="toggleSort()" aria-haspopup="true" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M7 12h10M11 18h2"/>
+        </svg>
+        <span id="sortLabel">Ordenar</span>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:11px;height:11px">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div class="sort-dropdown" id="sortDropdown">
+        <button class="sort-option ativo" data-sort="padrao" onclick="setSortOpcao('padrao')">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          Padrão
+        </button>
+        <button class="sort-option" data-sort="asc" onclick="setSortOpcao('asc')">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 6l3-3 3 3M6 3v18M13 6h8M13 12h6M13 18h4"/></svg>
+          Nome A → Z
+        </button>
+        <button class="sort-option" data-sort="desc" onclick="setSortOpcao('desc')">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 18l3 3 3-3M6 21V3M13 6h8M13 12h6M13 18h4"/></svg>
+          Nome Z → A
+        </button>
+        <button class="sort-option" data-sort="termino_asc" onclick="setSortOpcao('termino_asc')">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Encerramento mais próximo
+        </button>
+        <button class="sort-option" data-sort="area" onclick="setSortOpcao('area')">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><path d="M14 5h7M14 12h7M14 19h7"/></svg>
+          Por área
+        </button>
+      </div>
+    </div>
+    <!-- Chips sempre visíveis -->
+    <div class="filters-fixos" id="filtrosFixos"></div>
+    <!-- Dropdown de área — usado em todas as larguras de tela (decisão
+         2026-07: os chips de área específicos para desktop foram removidos;
+         ver auditoria-mmo-2026-07.md) -->
+    <div class="area-dropdown-wrap" id="areaDropdownWrap">
+      <button class="area-dropdown-btn" id="areaDropdownBtn" onclick="toggleAreaDropdown()" aria-haspopup="true" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/>
+          <path d="M14 5h7M14 12h7M14 19h7"/>
+        </svg>
+        <span class="btn-label" id="areaDropdownLabel">✨ Todas as áreas</span>
+        <svg class="chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </button>
+      <div class="area-dropdown-menu" id="areaDropdownMenu"></div>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+  <div class="stats-bar"><span id="statsTexto" aria-live="polite">Carregando…</span></div>
+  <div class="grid" id="grid" aria-live="polite">
+    <div class="estado"><div class="spinner"></div><h2>Carregando olimpíadas…</h2><p>Buscando dados do painel</p></div>
+  </div>
+</main>
+
+</div><!-- /secaoOlimpiadas -->
+
+<!-- ABA 2: CALENDÁRIO OLÍMPICO -->
+<div class="page-section" id="secaoCalendario" role="tabpanel" aria-labelledby="tabCalendario">
+  <div class="cal-page">
+    <div class="section-heading">
+      <h1>Calendário Olímpico</h1>
+      <p>Consulte prazos de inscrição, datas de provas e previsões de resultados.</p>
+    </div>
+
+    <div class="cal-controls">
+    <div class="cal-toolbar">
+      <div class="cal-search-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="calBusca" class="cal-search" type="search" placeholder="Buscar neste mês…" aria-label="Buscar olimpíada ou fase neste mês"/>
+      </div>
+      <button type="button" class="cal-ver-mes" id="calIrLista" disabled>Ver lista de eventos ↓</button>
+    </div>
+
+    <div class="cal-filtros">
+    <div class="cal-filter-wrap cal-tipos" id="calTipos" role="group" aria-label="Tipo de evento">
+      <button type="button" class="chip" data-tipo="todos" aria-pressed="true">Todos</button>
+      <button type="button" class="chip" data-tipo="inscricao" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Inscrições</button>
+      <button type="button" class="chip" data-tipo="prova" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Provas</button>
+      <button type="button" class="chip" data-tipo="resultado" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Resultados</button>
+    </div>
+    </div>
+    </div>
+    <div class="cal-fontes" id="calFontes" role="status"></div>
+
+    <div class="cal-layout">
+      <section class="cal-grade-wrap" id="calGradeWrap" aria-labelledby="calMesTitulo" hidden>
+        <div class="cal-nav">
+          <button type="button" class="cal-nav-arrow" id="calPrev" aria-label="Mês anterior">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h2 id="calMesTitulo" class="cal-mes-titulo" aria-live="polite"></h2>
+          <button type="button" class="cal-nav-arrow" id="calNext" aria-label="Próximo mês">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="cal-grade-semana" aria-hidden="true">
+          <span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span>
+        </div>
+        <div class="cal-grade" id="calGrade" role="group" aria-label="Dias do mês e tipos de evento"></div>
+        <div class="cal-atalhos">
+          <button type="button" class="chip" id="calHoje">Hoje</button>
+          <select id="calMesSalto" aria-label="Ir para um mês com eventos"></select>
+        </div>
+      </section>
+      <section class="cal-agenda" aria-labelledby="calAgendaTitulo">
+        <h2 id="calAgendaTitulo">Agenda</h2>
+        <div class="cal-stats" id="calStats" aria-live="polite" tabindex="-1"></div>
+        <div class="prova-list" id="calBody" aria-live="polite">
+          <div class="cal-empty"><span class="icon">📅</span>Carregando calendário olímpico…</div>
+        </div>
+      </section>
+    </div>
+
+  </div>
+</div><!-- /secaoCalendario -->
+
+<!-- ABA 4: VAGAS OLÍMPICAS -->
+<div class="page-section" id="secaoVagas" role="tabpanel" aria-labelledby="tabVagas">
+  <main class="main">
+    <div class="section-heading"><h1>Vagas Olímpicas</h1></div>
+    <div class="tab-intro">
+      <h2>O que são Vagas Olímpicas?</h2>
+      <p>Algumas universidades consideram premiações em olimpíadas científicas nos processos de ingresso.</p>
+      <details class="vagas-intro-guia">
+      <summary>Como funciona a seleção</summary>
+      <p>As Vagas Olímpicas são uma modalidade de ingresso diferenciado no ensino superior brasileiro, que valoriza o esforço, o talento e a dedicação de quem se destaca em olimpíadas científicas. Adotado por grandes universidades do país, esse modelo de seleção reconhece o desempenho em áreas como matemática, física, química, biologia e informática, entre outras, transformando premiações em uma porta de entrada direta para a universidade.</p>
+      <div class="vagas-intro-grid">
+        <div class="vagas-intro-item">
+          <span class="vii-emoji">🏅</span>
+          <strong>Ingresso sem vestibular tradicional</strong>
+          <span>A seleção ocorre sem provas tradicionais de vestibular ou notas de corte no ENEM — o foco está na análise dos certificados e medalhas conquistadas, com pontuação distinta para ouro, prata e bronze.</span>
+        </div>
+        <div class="vagas-intro-item">
+          <span class="vii-emoji">🎓</span>
+          <strong>Quem pode se candidatar</strong>
+          <span>Ter concluído ou estar cursando o último ano do Ensino Médio, com premiações recentes (geralmente dos últimos 2 a 4 anos) em olimpíadas reconhecidas pela universidade escolhida.</span>
+        </div>
+        <div class="vagas-intro-item">
+          <span class="vii-emoji">📋</span>
+          <strong>Regras específicas de cada universidade</strong>
+          <span>Cada instituição define em edital os cursos, vagas, olimpíadas aceitas, critérios de pontuação e desempate — vale a pena consultar os detalhes de cada card.</span>
+        </div>
+      </div>
+      </details>
+      <div class="vagas-intro-nota">⚠️ As regras e cronogramas mudam anualmente e variam de universidade para universidade — a leitura atenta do edital oficial vigente é indispensável antes de se inscrever.</div>
+    </div>
+
+    <div class="stats-bar"><span id="statsVagasTexto" aria-live="polite">Carregando…</span></div>
+    <div class="grid" id="gridVagas" aria-live="polite">
+      <div class="estado"><div class="spinner"></div><h2>Carregando vagas olímpicas…</h2><p>Buscando dados do painel</p></div>
+    </div>
+
+  </main>
+</div><!-- /secaoVagas -->
+
+<!-- ABA 5: TRILHAS INTERNACIONAIS -->
+<div class="page-section" id="secaoTrilhas" role="tabpanel" aria-labelledby="tabTrilhas">
+  <main class="main">
+    <div class="section-heading"><h1>Trilhas Internacionais</h1></div>
+    <div class="tab-intro">
+      <h2>O que são as Trilhas Internacionais?</h2>
+      <p>Muitas olimpíadas nacionais são a porta de entrada para competições internacionais, onde o Brasil é representado por uma equipe seleta de estudantes. Aqui você encontra o caminho — as etapas nacionais e seletivas — que leva até cada uma dessas olimpíadas internacionais, para você entender a trilha completa.</p>
+    </div>
+
+    <div id="avisoEtapas" class="cal-fontes" role="status"></div>
+    <div class="stats-bar"><span id="statsTrilhasTexto" aria-live="polite">Carregando…</span></div>
+    <div class="grid" id="gridTrilhas" aria-live="polite">
+      <div class="estado"><div class="spinner"></div><h2>Carregando trilhas internacionais…</h2><p>Buscando dados do painel</p></div>
+    </div>
+
+  </main>
+</div><!-- /secaoTrilhas -->
+
+<!-- MODAL DE RESULTADO -->
+<div class="prova-overlay" id="resultadoOverlay" role="dialog" aria-modal="true" aria-labelledby="rmTitulo" inert>
+  <div class="prova-modal" id="resultadoModal">
+    <div class="pm-header">
+      <div class="pm-header-left">
+        <span class="pm-badge" id="rmBadge"></span>
+        <h2 class="pm-titulo" id="rmTitulo"></h2>
+        <div class="pm-fase"   id="rmFase"></div>
+      </div>
+      <button class="pm-close" id="rmFechar" aria-label="Fechar">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="pm-body" id="rmBody"></div>
+  </div>
+</div>
+
+<div class="modal-overlay painel-lateral" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" inert>
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <span class="modal-badge" id="modalBadge"></span>
+        <h2 id="modalTitulo"></h2>
+      </div>
+      <button class="modal-close" id="modalFechar" aria-label="Fechar">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- MODAL DE PROVA -->
+<div class="prova-overlay" id="provaOverlay" role="dialog" aria-modal="true" aria-labelledby="pmTitulo" inert>
+  <div class="prova-modal" id="provaModal">
+    <div class="pm-header">
+      <div class="pm-header-left">
+        <span class="pm-badge" id="pmBadge"></span>
+        <h2 class="pm-titulo" id="pmTitulo"></h2>
+        <div class="pm-fase"   id="pmFase"></div>
+      </div>
+      <button class="pm-close" id="pmFechar" aria-label="Fechar">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="pm-body" id="pmBody"></div>
+  </div>
+</div>
+
+<footer>
+  <div>Movimento Meninas Olímpicas Brasília (MMO-BSB) · divisão vinculada ao Movimento Meninas Olímpicas Nacional</div>
+  <div>✨ Meninas olímpicas de hoje serão as mulheres nos espaços de decisão do amanhã. ✨</div>
+  <div style="margin-top:4px">
+    <a href="https://www.instagram.com/meninasolimpicas.brasilia/" target="_blank" rel="noopener noreferrer">@meninasolimpicas.brasilia</a>
+    &nbsp;·&nbsp;
+    <a href="https://www.instagram.com/meninas_olimpicas/" target="_blank" rel="noopener noreferrer">@meninas_olimpicas</a>
+  </div>
+</footer>
+
+<button class="back-top" id="backTop" aria-label="Voltar ao topo">↑</button>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

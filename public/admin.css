@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light;
+  --verde: #103626;
+  --verde-painel: #21583e;
+  --marfim: #f9f7f0;
+  --linha: #d6dfd6;
+  --texto: #183527;
+  --suave: #455b4d;
+  --dourado: #b7882e;
+  font: 16px/1.5 Inter, system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--marfim);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.topo { background: var(--verde); color: white; border-bottom: 3px solid var(--dourado); }
+.topo-conteudo, .container { width: min(1050px, calc(100% - 40px)); margin: auto; }
+.topo-conteudo, .topo-acoes, .marca, .secao-topo, .editor-acoes { display: flex; align-items: center; gap: 14px; }
+.topo-conteudo, .secao-topo { justify-content: space-between; }
+.topo-conteudo { min-height: 66px; }
+.topo a { color: white; }
+.marca { font-weight: 700; text-decoration: none; }
+.marca img { border-radius: 50%; background: white; }
+.container { padding: 40px 0 64px; }
+h1, h2 { font-family: Fraunces, Georgia, serif; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); }
+h2 { font-size: clamp(1.45rem, 4vw, 1.85rem); }
+#status { margin: 12px 0 22px; color: var(--suave); }
+#status:empty { margin: 0 0 26px; }
+#status[data-erro], #editor-erro { color: #9b2929; font-weight: 600; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; min-height: 42px; padding: 7px 13px; border: 1px solid var(--linha); border-radius: 8px; background: white; color: var(--verde); font-weight: 600; }
+button:disabled { cursor: wait; opacity: .65; }
+button:hover { background: #edf3eb; }
+button.primario { background: var(--verde-painel); border-color: var(--verde-painel); color: white; }
+button.primario:hover { background: var(--verde); }
+:focus-visible { outline: 3px solid #966b18; outline-offset: 3px; }
+.topo :focus-visible { outline-color: #f1ca72; }
+nav { display: flex; flex-wrap: wrap; gap: 7px; border-bottom: 1px solid var(--linha); padding-bottom: 12px; margin-bottom: 24px; }
+nav button[aria-current="true"] { color: white; background: var(--verde); border-color: var(--verde); }
+.busca { margin: 16px 0; max-width: 390px; }
+label { display: grid; gap: 5px; font-size: .92rem; font-weight: 600; min-width: 0; }
+input, textarea, select { width: 100%; min-height: 44px; border: 1px solid #879e8e; border-radius: 7px; padding: 8px 10px; color: var(--texto); background: white; }
+textarea { min-height: 100px; resize: vertical; }
+.registros { list-style: none; margin: 0; padding: 0; border-block: 1px solid var(--linha); background: #fff; }
+.registros li { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 14px; padding: 12px 15px; }
+.registros li + li { border-top: 1px solid var(--linha); }
+.registros li.vazio { display: block; }
+.registros strong { overflow-wrap: anywhere; }
+.registros small { display: block; color: var(--suave); }
+.estado { font-size: .82rem; color: var(--suave); }
+.estado.publico { color: var(--verde-painel); font-weight: 700; }
+.login { max-width: 420px; background: white; border: 1px solid var(--linha); border-radius: 14px; }
+dialog { border: 1px solid var(--linha); border-radius: 14px; padding: 0; color: inherit; width: min(700px, calc(100% - 24px)); max-height: calc(100dvh - 24px); }
+dialog::backdrop { background: #10261fb3; }
+.editor { display: grid; gap: 18px; padding: clamp(17px, 4vw, 28px); }
+.editor p { margin: 0; }
+.campos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
+.campos .largo { grid-column: 1 / -1; }
+.publicado { display: flex; align-items: center; gap: 8px; }
+.publicado input { width: 19px; min-height: 19px; accent-color: var(--verde-painel); }
+.editor-acoes { flex-wrap: wrap; justify-content: flex-end; }
+.perigo { color: #a22828; margin-right: auto; }
+@media (max-width: 600px) {
+  .topo-conteudo, .container { width: calc(100% - 24px); }
+  .container { padding-top: 24px; }
+  .campos { grid-template-columns: 1fr; }
+  .registros li { grid-template-columns: minmax(0,1fr) auto; gap: 5px 9px; }
+  .registros .estado { grid-row: 2; }
+  .registros button { grid-column: 2; grid-row: 1 / 3; }
+}
