@@ -1073,6 +1073,7 @@
     .cal-layout .cal-pendentes { border-top: 1px solid var(--border); }
     #gridVagas .area-badge.sigla-vaga { background: var(--dourado-lt); color: var(--dourado-texto); border-color: transparent; }
     #secaoVagas .tab-intro { background: var(--dourado-lt); border-left-color: var(--dourado); }
+    #secaoTrilhas .tab-intro { background: #f2ebfd; border-left-color: var(--roxo-trilhas); }
     .vagas-intro-guia { margin-top: 13px; }
     .vagas-intro-guia summary { cursor: pointer; width: fit-content; padding: 8px 0; color: var(--verde); font-size: .88rem; font-weight: 700; }
     .vagas-intro-guia > p { color: var(--text); max-width: 94ch; font-size: .88rem; line-height: 1.55; }
