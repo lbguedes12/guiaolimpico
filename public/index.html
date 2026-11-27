@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Olimpíadas do Conhecimento — MMO-BSB</title>
+  <title>Guia Olímpico — MMO-BSB</title>
   <meta name="description" content="Guia de Olimpíadas do Conhecimento com prazos de inscrição e calendários — MMO-BSB." />
   <meta name="theme-color" content="#0c2e1c" />
 
   <!-- Open Graph / Twitter Card: melhora o preview do link quando compartilhado  -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="pt_BR" />
-  <meta property="og:site_name" content="MMO-BSB" />
-  <meta property="og:title" content="Olimpíadas do Conhecimento — MMO-BSB" />
+  <meta property="og:site_name" content="Guia Olímpico — MMO-BSB" />
+  <meta property="og:title" content="Guia Olímpico — MMO-BSB" />
   <meta property="og:description" content="Guia de Olimpíadas do Conhecimento com prazos de inscrição e calendários — MMO-BSB." />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Olimpíadas do Conhecimento — MMO-BSB" />
+  <meta name="twitter:title" content="Guia Olímpico — MMO-BSB" />
   <meta name="twitter:description" content="Guia de Olimpíadas do Conhecimento com prazos de inscrição e calendários — MMO-BSB." />
   <link rel="icon" href="imagens/logo-painel.webp" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,7 +32,7 @@
            onerror="this.closest('.header-logo').textContent='🏅';">
     </div>
     <div class="header-logo-text">
-      <p class="header-titulo">Painel <em>Olímpico</em></p>
+      <p class="header-titulo">Guia <em>Olímpico</em></p>
       <p class="header-instituicao">Movimento Meninas Olímpicas Brasília</p>
     </div>
   </div>
@@ -48,7 +48,7 @@
 </header>
 
 <!-- NAVEGAÇÃO POR ABAS -->
-<nav class="page-nav" role="tablist" aria-label="Áreas do Painel Olímpico">
+<nav class="page-nav" role="tablist" aria-label="Áreas do Guia Olímpico">
   <div class="page-nav-inner">
     <button class="page-tab" id="tabOlimpiadas" role="tab" aria-selected="false" tabindex="-1" aria-controls="secaoOlimpiadas" onclick="trocarAba('olimpiadas')">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -90,7 +90,7 @@
              onerror="this.outerHTML='&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;&lt;path d=&quot;M9 2 7 8l3 2&quot;/&gt;&lt;path d=&quot;M15 2l2 6-3 2&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;15&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;M12 11.5l1.1 2.3 2.5.35-1.8 1.75.42 2.5L12 17.25l-2.22 1.15.42-2.5-1.8-1.75 2.5-.35z&quot;/&gt;&lt;/svg&gt;'" />
       </span>
       <div class="inicio-hero-conteudo">
-        <h1>Seja bem-vinda ao <em>Painel Olímpico</em></h1>
+        <h1>Seja bem-vinda ao <em>Guia Olímpico</em></h1>
         <p class="inicio-instituicao">Movimento Meninas Olímpicas Brasília · MMO-BSB</p>
         <p class="inicio-descricao">Conheça Olimpíadas, acompanhe datas oficiais e descubra vagas olímpicas e trilhas internacionais.</p>
       </div>
@@ -145,7 +145,7 @@
   <h1>Olimpíadas</h1>
   <p>Explore competições científicas por área, público e situação das inscrições.</p>
 </div>
-<div class="controls faixa-busca-experimental">
+<div class="controls faixa-busca">
   <div class="controls-inner">
     <div class="search-wrap">
       <label class="faixa-rotulo" for="busca">Olimpíada</label>
@@ -232,31 +232,45 @@
       <p>Consulte prazos de inscrição, datas de provas e previsões de resultados.</p>
     </div>
 
-    <div class="cal-controls">
-    <div class="cal-toolbar">
-      <div class="cal-search-wrap">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input id="calBusca" class="cal-search" type="search" placeholder="Buscar neste mês…" aria-label="Buscar olimpíada ou fase neste mês"/>
+    <div class="faixa-busca">
+      <div class="controls-inner">
+        <div class="search-wrap">
+          <label for="calBusca" class="faixa-rotulo">Evento</label>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="calBusca" class="cal-search" type="search" placeholder="Buscar neste mês…" aria-label="Buscar olimpíada ou fase neste mês"/>
+        </div>
+        <div class="area-dropdown-wrap" id="calAreaWrap">
+          <button class="area-dropdown-btn" id="calAreaBtn" aria-expanded="false" aria-controls="calAreaMenu" aria-label="Área: Todas as áreas">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/>
+              <path d="M14 5h7M14 12h7M14 19h7"/>
+            </svg>
+            <span class="faixa-valor"><span class="faixa-rotulo">Área</span><span class="btn-label">Todas as áreas</span></span>
+            <svg class="chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="area-dropdown-menu" id="calAreaMenu"></div>
+        </div>
+        <div class="area-dropdown-wrap filtro-publico">
+          <button type="button" class="area-dropdown-btn" id="calPublicoBtn" aria-label="Público-alvo: Todos os públicos" aria-expanded="false" aria-controls="calPublicoMenu">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-14a3 3 0 0 1 0 6m1 2a4 4 0 0 1 3 4v2"/></svg>
+            <span class="faixa-valor"><span class="faixa-rotulo">Público</span><span class="btn-label">Todos os públicos</span></span>
+            <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="area-dropdown-menu" id="calPublicoMenu"></div>
+        </div>
       </div>
-      <button type="button" class="cal-ver-mes" id="calIrLista" disabled>Ver lista de eventos ↓</button>
     </div>
 
     <div class="cal-filtros">
-    <div class="cal-filter-wrap cal-tipos" id="calTipos" role="group" aria-label="Tipo de evento">
-      <button type="button" class="chip" data-tipo="todos" aria-pressed="true">Todos</button>
-      <button type="button" class="chip" data-tipo="inscricao" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Inscrições</button>
-      <button type="button" class="chip" data-tipo="prova" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Provas</button>
-      <button type="button" class="chip" data-tipo="resultado" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Resultados</button>
-    </div>
-    <div class="area-dropdown-wrap filtro-publico">
-      <button type="button" class="area-dropdown-btn" id="calPublicoBtn" aria-label="Público-alvo: Todos os públicos" aria-expanded="false" aria-controls="calPublicoMenu">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-14a3 3 0 0 1 0 6m1 2a4 4 0 0 1 3 4v2"/></svg>
-        <span class="btn-label">Todos os públicos</span>
-        <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div class="area-dropdown-menu" id="calPublicoMenu"></div>
-    </div>
-    </div>
+      <div class="cal-filter-wrap cal-tipos" id="calTipos" role="group" aria-label="Tipo de evento">
+        <button type="button" class="chip" data-tipo="todos" aria-pressed="true">Todos</button>
+        <button type="button" class="chip" data-tipo="inscricao" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Inscrições</button>
+        <button type="button" class="chip" data-tipo="prova" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Provas</button>
+        <button type="button" class="chip" data-tipo="resultado" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Resultados</button>
+      </div>
+      <button type="button" class="cal-ver-mes" id="calIrLista" disabled>Ver lista de eventos ↓</button>
     </div>
     <div class="cal-fontes" id="calFontes" role="status"></div>
 

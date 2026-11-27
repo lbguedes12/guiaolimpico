@@ -1,4 +1,4 @@
-// Painel Olímpico do Movimento Meninas Olímpicas Brasília.
+// Guia Olímpico do Movimento Meninas Olímpicas Brasília.
 
 const AREA_CONFIG = {
   'matemática':  { cor: '#7c3aed', emoji: '📐' },
@@ -428,6 +428,12 @@ const seletores = [
     atualizarArea();
     filtrar();
   }),
+  prepararSeletor(document.getElementById('calAreaBtn'), document.getElementById('calAreaMenu'), opcao => {
+    calAreaAtiva = opcao.dataset.area;
+    atualizarArea('calArea', calAreaAtiva);
+    calDiaSelecionado = null;
+    renderCalendario();
+  }),
   ...seletoresPublico
 ];
 marcarOpcao(document.getElementById('sortDropdown'), 'sort', 'padrao');
@@ -444,18 +450,17 @@ document.addEventListener('keydown', e => {
   }
 });
 
-function atualizarArea() {
-  const btn = document.getElementById('areaDropdownBtn');
-  const nome = areaAtiva === 'Todas' ? 'Todas as áreas' : areaAtiva;
+function atualizarArea(prefixo = 'areaDropdown', area = areaAtiva) {
+  const btn = document.getElementById(prefixo + 'Btn');
+  const nome = area === 'Todas' ? 'Todas as áreas' : area;
   btn.querySelector('.btn-label').textContent = nome;
-  btn.classList.toggle('ativo', areaAtiva !== 'Todas');
+  btn.classList.toggle('ativo', area !== 'Todas');
   btn.setAttribute('aria-label', 'Área: ' + nome);
-  marcarOpcao(document.getElementById('areaDropdownMenu'), 'area', areaAtiva);
+  marcarOpcao(document.getElementById(prefixo + 'Menu'), 'area', area);
 }
-function renderAreaDropdown(olimpiadas) {
-  const menu = document.getElementById('areaDropdownMenu');
-  const areas = ['Todas', ...new Set(olimpiadas.map(o => o.area).filter(Boolean))];
-  if (!areas.includes(areaAtiva)) areaAtiva = 'Todas';
+function renderAreaDropdown(registros, prefixo = 'areaDropdown', area = areaAtiva) {
+  const menu = document.getElementById(prefixo + 'Menu');
+  const areas = ['Todas', ...new Set(registros.map(o => o.area).filter(Boolean))];
   menu.replaceChildren(...areas.map(area => {
     const opcao = document.createElement('button');
     opcao.type = 'button';
@@ -471,7 +476,9 @@ function renderAreaDropdown(olimpiadas) {
     opcao.append(area === 'Todas' ? 'Todas as áreas' : area);
     return opcao;
   }));
-  atualizarArea();
+  const selecionada = areas.includes(area) ? area : 'Todas';
+  atualizarArea(prefixo, selecionada);
+  return selecionada;
 }
 function definirPublico(valor) {
   publicoAtivo = valor;
@@ -1572,7 +1579,7 @@ function carregarOlimpiadas(forcar = false) {
   return carregarSecao('olimpiadas', 'grid', 'statsTexto', forcar, async () => {
     await obterCatalogo(forcar);
     renderFiltros(TODOS);
-    renderAreaDropdown(TODOS);
+    areaAtiva = renderAreaDropdown(TODOS);
     filtrar();
     const urgentes = TODOS.filter(o => o._status === 'urgente').length;
     if (urgentes && document.getElementById('secaoOlimpiadas').classList.contains('ativa')) {
@@ -1636,6 +1643,7 @@ const CAL_EL = Object.fromEntries(
   ['Busca', 'Grade', 'GradeWrap', 'MesTitulo', 'MesSalto', 'Hoje', 'Body', 'Stats', 'Prev', 'Next', 'Fontes', 'IrLista'].map(id => [id, document.getElementById('cal' + id)])
 );
 let calTipo = 'todos';
+let calAreaAtiva = 'Todas';
 let fontesCalendario = {};
 let eventosCalendario = [];
 let agendaNaTela = [];
@@ -1661,6 +1669,7 @@ function montarAgenda() {
     return marcos;
   });
   eventosCalendario = [...inscricoes, ...eventosPublicos];
+  calAreaAtiva = renderAreaDropdown(eventosCalendario.filter(item => item._periodo), 'calArea', calAreaAtiva);
   if (calendarioCarregado) renderCalendario();
 }
 
@@ -1670,7 +1679,9 @@ function renderCalendario() {
   const diaComFoco = Grade.contains(document.activeElement);
   const busca = norm(Busca.value);
   const base = eventosCalendario.filter(item =>
-    item._periodo && (calTipo === 'todos' || item._tipo === calTipo) && atendeFiltroPublico(item.publico, publicoAtivo)
+    item._periodo && (calTipo === 'todos' || item._tipo === calTipo) &&
+    (calAreaAtiva === 'Todas' || item.area === calAreaAtiva) &&
+    atendeFiltroPublico(item.publico, publicoAtivo)
   );
   const filtrados = busca ? base.filter(item => item._busca.includes(busca)) : base;
   const hoje = hojeSemHora();
