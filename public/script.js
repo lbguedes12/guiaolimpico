@@ -293,31 +293,14 @@ let sortAtual = 'padrao';
 // Guardam quem estava focado antes de cada modal abrir, para devolver o
 // foco ao elemento de origem (em vez de deixá-lo perdido no body) quando
 // o modal for fechado.
-let ultimoFocoModal = null, ultimoFocoModalProva = null;
-function toggleSort() {
-  const aberto = document.getElementById('sortDropdown').classList.toggle('aberto');
-  document.getElementById('sortBtn').setAttribute('aria-expanded', String(aberto));
-}
+let ultimoFocoModal = null;
 function setSortOpcao(s) {
   sortAtual = s;
-  document.querySelectorAll('.sort-option').forEach(o => o.classList.toggle('ativo', o.dataset.sort === s));
+  marcarOpcao(document.getElementById('sortDropdown'), 'sort', s);
   const labels = { padrao: 'Ordenar', asc: 'Nome A→Z', desc: 'Nome Z→A', termino_asc: 'Encerramento', area: 'Por área' };
   document.getElementById('sortLabel').textContent = labels[s] || 'Ordenar';
   document.getElementById('sortBtn').classList.toggle('ativo', s !== 'padrao');
-  document.getElementById('sortDropdown').classList.remove('aberto');
-  document.getElementById('sortBtn').setAttribute('aria-expanded', 'false');
-  // Devolve o foco ao botão que abriu o menu — a opção clicada some do
-  // layout ao fechar o dropdown, então sem isso o foco ficava "perdido" no
-  // body, prejudicando quem navega por teclado ou leitor de tela.
-  document.getElementById('sortBtn').focus();
-  filtrar();
 }
-document.addEventListener('click', e => {
-  if (!document.getElementById('sortWrap').contains(e.target)) {
-    document.getElementById('sortDropdown').classList.remove('aberto');
-    document.getElementById('sortBtn').setAttribute('aria-expanded', 'false');
-  }
-});
 
 function aplicarOrdenacao(lista) {
   const copy = [...lista];
@@ -335,125 +318,246 @@ function aplicarOrdenacao(lista) {
 }
 
 /* FILTROS */
-let TODOS = [], areaAtiva = 'Todas', soAbertas = false, buscaAtual = '';
+let TODOS = [], areaAtiva = 'Todas', publicoAtivo = '', soAbertas = false;
 
 function filtrar() {
-  let lista = TODOS;
-  if (soAbertas)   lista = lista.filter(o => ['aberta','urgente'].includes(o._status));
-  if (areaAtiva !== 'Todas') lista = lista.filter(o => o.area === areaAtiva);
-  if (buscaAtual) {
-    const q = norm(buscaAtual);
-    lista = lista.filter(o => o._busca.includes(q));
-  }
-  lista = aplicarOrdenacao(lista);
-  renderCards(lista);
+  const busca = norm(document.getElementById('busca').value);
+  const lista = TODOS.filter(o =>
+    (!soAbertas || ['aberta', 'urgente'].includes(o._status)) &&
+    (areaAtiva === 'Todas' || o.area === areaAtiva) &&
+    atendeFiltroPublico(o.publico, publicoAtivo) &&
+    (!busca || o._busca.includes(busca))
+  );
+  renderCards(aplicarOrdenacao(lista));
 }
 
 function renderFiltros(olimpiadas) {
-  const qtdAbertas   = olimpiadas.filter(o => ['aberta','urgente'].includes(o._status)).length;
-  const wrapFixos = document.getElementById('filtrosFixos');
-
-  const htmlFixos = `<button class="chip chip-abertas${soAbertas ? ' ativo' : ''}" id="chipAbertas" aria-pressed="${soAbertas}"><span class="dot-pulse"></span> Abertas agora (${qtdAbertas})</button>`;
-  wrapFixos.innerHTML = htmlFixos;
-
-  document.getElementById('chipAbertas').addEventListener('click', () => {
-    soAbertas = !soAbertas;
-    const btn = document.getElementById('chipAbertas');
-    btn.classList.toggle('ativo', soAbertas);
-    btn.setAttribute('aria-pressed', String(soAbertas));
-    filtrar();
-  });
+  const qtdAbertas = olimpiadas.filter(o => ['aberta', 'urgente'].includes(o._status)).length;
+  const btn = document.getElementById('chipAbertas');
+  btn.classList.toggle('ativo', soAbertas);
+  btn.setAttribute('aria-pressed', String(soAbertas));
+  btn.querySelector('.chip-label').textContent = 'Abertas agora (' + qtdAbertas + ')';
 }
-
-document.getElementById('busca').addEventListener('input', debounce(e => { buscaAtual = e.target.value.trim(); filtrar(); }, 180));
-
-/* DROPDOWN DE ÁREA — usado em todas as larguras de tela (ver comentário no HTML) */
-function toggleAreaDropdown() {
-  const btn  = document.getElementById('areaDropdownBtn');
-  const menu = document.getElementById('areaDropdownMenu');
-  const aberto = menu.classList.toggle('aberto');
-  btn.classList.toggle('aberto', aberto);
-  btn.setAttribute('aria-expanded', String(aberto));
-}
-// Fecha ao clicar fora
-document.addEventListener('click', e => {
-  const wrap = document.getElementById('areaDropdownWrap');
-  if (wrap && !wrap.contains(e.target)) {
-    document.getElementById('areaDropdownMenu')?.classList.remove('aberto');
-    document.getElementById('areaDropdownBtn')?.classList.remove('aberto');
-    document.getElementById('areaDropdownBtn')?.setAttribute('aria-expanded', 'false');
-  }
-});
-function renderAreaDropdown(olimpiadas) {
-  const menu = document.getElementById('areaDropdownMenu');
-  if (!menu) return;
-  const areas = ['Todas', ...new Set(olimpiadas.map(o => o.area).filter(Boolean))];
-  menu.innerHTML = areas.map(area => {
-    const info = area === 'Todas' ? null : areaInfo(area);
-    const cor  = info ? info.cor : null;
-    const emoji = info ? info.emoji : '✨';
-    return `<button class="area-dropdown-option${area==='Todas'?' ativo':''}" data-area="${esc(area)}">
-      ${cor ? `<span class="area-cor-dot" style="background:${cor}"></span>` : '<span style="width:9px;height:9px;display:inline-block"></span>'}
-      ${emoji} ${area === 'Todas' ? 'Todas as áreas' : esc(area)}
-    </button>`;
-  }).join('');
-}
-// Listener delegado: evita reconstruir onclick inline a cada render e
-// elimina o risco de quebra de string ao injetar nomes de área no HTML.
-document.getElementById('areaDropdownMenu')?.addEventListener('click', e => {
-  const btn = e.target.closest('.area-dropdown-option');
-  if (btn) selecionarAreaDropdown(btn.dataset.area);
-});
-function selecionarAreaDropdown(area) {
-  areaAtiva = area;
-  // Atualizar label do botão
-  const info = area === 'Todas' ? null : areaInfo(area);
-  const emoji = info ? info.emoji : '✨';
-  const label = area === 'Todas' ? '✨ Todas as áreas' : `${emoji} ${area}`;
-  document.getElementById('areaDropdownLabel').textContent = label;
-  // Marcar opção ativa no menu
-  document.querySelectorAll('.area-dropdown-option').forEach(b => {
-    b.classList.toggle('ativo', b.dataset.area === area);
-  });
-  // Fechar menu e devolver o foco ao botão que o abriu (mesmo raciocínio
-  // aplicado ao dropdown de ordenação, acima).
-  document.getElementById('areaDropdownMenu').classList.remove('aberto');
-  document.getElementById('areaDropdownBtn').classList.remove('aberto');
-  document.getElementById('areaDropdownBtn').setAttribute('aria-expanded', 'false');
-  document.getElementById('areaDropdownBtn').focus();
+document.getElementById('chipAbertas').addEventListener('click', () => {
+  soAbertas = !soAbertas;
+  renderFiltros(TODOS);
   filtrar();
+});
+document.getElementById('busca').addEventListener('input', debounce(filtrar, 180));
+document.getElementById('limparFiltros').addEventListener('click', () => {
+  document.getElementById('busca').value = '';
+  soAbertas = false;
+  areaAtiva = 'Todas';
+  atualizarArea();
+  setSortOpcao('padrao');
+  definirPublico('');
+  renderFiltros(TODOS);
+});
+
+function prepararSeletor(btn, menu, escolher) {
+  const abrir = estado => {
+    btn.setAttribute('aria-expanded', String(estado));
+    btn.classList.toggle('aberto', estado);
+    menu.classList.toggle('aberto', estado);
+  };
+  btn.addEventListener('click', () => {
+    const estado = !menu.classList.contains('aberto');
+    seletores.forEach(seletor => seletor.abrir(false));
+    abrir(estado);
+  });
+  btn.addEventListener('keydown', e => {
+    if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    seletores.forEach(seletor => seletor.abrir(false));
+    abrir(true);
+    (menu.querySelector('.ativo') || menu.querySelector('button'))?.focus();
+  });
+  menu.addEventListener('click', e => {
+    const opcao = e.target.closest('button');
+    if (!opcao) return;
+    escolher(opcao);
+    abrir(false);
+    btn.focus();
+  });
+  menu.addEventListener('keydown', e => {
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+    const opcoes = [...menu.querySelectorAll('button')];
+    const atual = opcoes.indexOf(document.activeElement);
+    const indice = { Home: 0, End: opcoes.length - 1, ArrowUp: (atual - 1 + opcoes.length) % opcoes.length,
+      ArrowDown: (atual + 1) % opcoes.length }[e.key];
+    e.preventDefault();
+    opcoes[indice]?.focus();
+  });
+  return { btn, menu, abrir };
 }
 
-// Escape também fecha os dropdowns de "Ordenar" e "Área" quando abertos —
-// complementa os handlers de Escape dos modais (mais abaixo), sem conflito,
-// já que múltiplos listeners para a mesma tecla convivem normalmente.
+function marcarOpcao(menu, atributo, valor) {
+  for (const opcao of menu.querySelectorAll('button')) {
+    const ativo = opcao.dataset[atributo] === valor;
+    opcao.classList.toggle('ativo', ativo);
+    opcao.setAttribute('aria-pressed', String(ativo));
+  }
+}
+
+const opcoesPublico = new Map([['', 'Todos os públicos'],
+  ...Array.from({ length: 12 }, (_, i) => [String(i + 1),
+    i < 9 ? (i + 1) + 'º ano do fundamental' : (i - 8) + 'ª série do médio']), ['idade', 'Por idade']]);
+
+const seletoresPublico = ['catalogo', 'cal'].map(prefixo => {
+  const btn = document.getElementById(prefixo + 'PublicoBtn');
+  const menu = document.getElementById(prefixo + 'PublicoMenu');
+  for (const [valor, label] of opcoesPublico) {
+    const opcao = document.createElement('button');
+    opcao.type = 'button';
+    opcao.className = 'area-dropdown-option';
+    opcao.dataset.publico = valor;
+    opcao.textContent = label;
+    menu.append(opcao);
+  }
+  marcarOpcao(menu, 'publico', '');
+  return prepararSeletor(btn, menu, opcao => definirPublico(opcao.dataset.publico));
+});
+const seletores = [
+  prepararSeletor(document.getElementById('sortBtn'), document.getElementById('sortDropdown'),
+    opcao => {
+      setSortOpcao(opcao.dataset.sort);
+      if (catalogoDisponivel) filtrar();
+    }),
+  prepararSeletor(document.getElementById('areaDropdownBtn'), document.getElementById('areaDropdownMenu'), opcao => {
+    areaAtiva = opcao.dataset.area;
+    atualizarArea();
+    filtrar();
+  }),
+  ...seletoresPublico
+];
+marcarOpcao(document.getElementById('sortDropdown'), 'sort', 'padrao');
+
+document.addEventListener('click', e => {
+  for (const s of seletores) if (!s.btn.contains(e.target) && !s.menu.contains(e.target)) s.abrir(false);
+});
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  document.getElementById('sortDropdown').classList.remove('aberto');
-  document.getElementById('sortBtn').setAttribute('aria-expanded', 'false');
-  document.getElementById('areaDropdownMenu')?.classList.remove('aberto');
-  document.getElementById('areaDropdownBtn')?.classList.remove('aberto');
-  document.getElementById('areaDropdownBtn')?.setAttribute('aria-expanded', 'false');
+  for (const s of seletores) {
+    if (!s.menu.classList.contains('aberto')) continue;
+    if (s.menu.contains(document.activeElement)) s.btn.focus();
+    s.abrir(false);
+  }
 });
 
-/* MODAL */
-const FICHA_AREAS = {
-  matematica: ['matematica', '◈'],
-  fisica: ['fisica', '◉'],
-  quimica: ['quimica', '⬡'],
-  biologia: ['biologia', '✳'],
-  astronomia: ['astronomia', '✦'],
-  tecnologia: ['tecnologia', '⌘'], informatica: ['tecnologia', '⌘'], robotica: ['tecnologia', '⌘'],
-  economia: ['economia', '◫'], financas: ['economia', '◫'],
-  historia: ['humanas', '◇'], geografia: ['humanas', '◇'], humanas: ['humanas', '◇'],
-  linguistica: ['linguagens', '≋'], portugues: ['linguagens', '≋'], linguagens: ['linguagens', '≋'],
-  ciencias: ['ciencias', '✧']
+function atualizarArea() {
+  const btn = document.getElementById('areaDropdownBtn');
+  const nome = areaAtiva === 'Todas' ? 'Todas as áreas' : areaAtiva;
+  btn.querySelector('.btn-label').textContent = nome;
+  btn.classList.toggle('ativo', areaAtiva !== 'Todas');
+  btn.setAttribute('aria-label', 'Área: ' + nome);
+  marcarOpcao(document.getElementById('areaDropdownMenu'), 'area', areaAtiva);
+}
+function renderAreaDropdown(olimpiadas) {
+  const menu = document.getElementById('areaDropdownMenu');
+  const areas = ['Todas', ...new Set(olimpiadas.map(o => o.area).filter(Boolean))];
+  if (!areas.includes(areaAtiva)) areaAtiva = 'Todas';
+  menu.replaceChildren(...areas.map(area => {
+    const opcao = document.createElement('button');
+    opcao.type = 'button';
+    opcao.className = 'area-dropdown-option';
+    opcao.dataset.area = area;
+    if (area !== 'Todas') {
+      const ponto = document.createElement('span');
+      ponto.className = 'area-cor-dot';
+      ponto.style.backgroundColor = fichaArea(area).cor;
+      ponto.setAttribute('aria-hidden', 'true');
+      opcao.append(ponto);
+    }
+    opcao.append(area === 'Todas' ? 'Todas as áreas' : area);
+    return opcao;
+  }));
+  atualizarArea();
+}
+function definirPublico(valor) {
+  publicoAtivo = valor;
+  for (const { btn, menu } of seletoresPublico) {
+    const label = opcoesPublico.get(valor);
+    btn.querySelector('.btn-label').textContent = label;
+    btn.setAttribute('aria-label', 'Público-alvo: ' + label);
+    btn.classList.toggle('ativo', Boolean(valor));
+    marcarOpcao(menu, 'publico', valor);
+  }
+  if (catalogoDisponivel) filtrar();
+  if (calendarioCarregado) {
+    calDiaSelecionado = null;
+    renderCalendario();
+  }
+}
+
+function faixaAnoEscolar(publico) {
+  const segmento = norm(publico).match(/^(?:ensino )?fundamental (i{1,2}|[12])$/);
+  if (segmento) return /^[i1]$/.test(segmento[1]) ? [1, 5] : [6, 9];
+  const texto = norm(publico)
+    .replace(/(?:ensino )?fundamental(?:\s+(?:ii|i|[12])\b)?|\bfund\s*\.?\s*[12]?\b/g, ' ef ')
+    .replace(/(?:ensino )?medio\b/g, ' em ')
+    .replace(/\b(?:ano|serie|do|da)\b|[ºª°]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  const segmentos = { ef: [1, 9], em: [10, 12], 'anos iniciais': [1, 5], 'anos finais': [6, 9] };
+  if (Object.hasOwn(segmentos, texto)) return segmentos[texto];
+  const intervalo = texto.match(/^([1-9])(?: (ef|em))? (?:ao?|ate|[-–]) ([1-9])(?: (ef|em))?$/);
+  const unico = texto.match(/^([1-9]) (ef|em)$/);
+  const numero = (n, nivel) => nivel === 'em' ? (+n <= 3 ? +n + 9 : NaN) : +n;
+  if (unico) {
+    const ano = numero(unico[1], unico[2]);
+    return Number.isFinite(ano) ? [ano, ano] : null;
+  }
+  if (!intervalo) return null;
+  const [, a, nivelA, b, nivelB] = intervalo;
+  if (!nivelA && !nivelB) return null;
+  const inicio = numero(a, nivelA || nivelB), fim = numero(b, nivelB || nivelA);
+  return inicio <= fim ? [inicio, fim] : null;
+}
+
+function faixaEtaria(publico) {
+  const texto = norm(publico).replace(/[–—]/g, '-').replace(/\s+/g, ' ')
+    .replace(/^(?:faixa etaria|idade)\s*:\s*/, '')
+    .replace(/^(idade minima|idade maxima)\s*:\s*/, (_, rotulo) => rotulo === 'idade minima' ? 'a partir de ' : 'ate ')
+    .replace(/^idade (?=(?:de|ate) )/, '')
+    .replace(/ anos? de idade$/, ' anos');
+  const faixa = texto.match(/^(?:de |(?:idade )?entre )?(\d{1,3})\s*(?:a|ate|e|-)\s*(\d{1,3}) anos?$/);
+  if (faixa) return +faixa[1] <= +faixa[2] && +faixa[2] <= 120 ? [+faixa[1], +faixa[2]] : null;
+  const extremidade = texto.match(/^(?:(ate|a partir de|minimo de) )?(\d{1,3}) anos?$/);
+  if (!extremidade || +extremidade[2] > 120) return null;
+  const [, modo, idade] = extremidade;
+  return [modo === 'ate' ? 0 : +idade, modo && modo !== 'ate' ? 120 : +idade];
+}
+
+function atendeFiltroPublico(publico, filtro) {
+  if (!filtro) return true;
+  const partes = (publico || '').split(/\s*[;|]\s*/);
+  if (filtro === 'idade') return partes.some(parte => faixaEtaria(parte));
+  return partes.some(parte => {
+    const faixa = faixaAnoEscolar(parte);
+    return faixa && Number(filtro) >= faixa[0] && Number(filtro) <= faixa[1];
+  });
+}
+const ICONES_AREA = {
+  matematica: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+  fisica: '<circle cx="12" cy="12" r="1"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
+  quimica: '<path d="M8 3h8m-6 0v6l-5 8a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-8V3M7 14h10"/>',
+  biologia: '<path d="M20 4c-9 0-14 4-14 10a4 4 0 0 0 4 4c6 0 10-5 10-14ZM4 20l9-9"/>',
+  astronomia: '<path d="m3 11 14-7 3 6-14 7zm8 4-3 6m4-6 4 6m2-15 3-1m-1 4 2-1"/>',
+  tecnologia: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-13-4 16"/>',
+  economia: '<path d="M4 20V4m0 16h16M8 16l4-5 3 2 5-7m-4 0h4v4"/>',
+  humanas: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4" ry="9"/>',
+  linguagens: '<path d="M3 5h7a2 2 0 0 1 2 2v13a3 3 0 0 0-3-3H3zm18 0h-7a2 2 0 0 0-2 2v13a3 3 0 0 1 3-3h6z"/>',
+  ciencias: '<path d="M4 20h16M8 20v-3m8 3v-3M9 4h4v8H9zM11 4V2m2 8a5 5 0 0 1 0 10M6 15h8"/>'
+};
+const AREAS = {
+  matematica: 'matematica', fisica: 'fisica', quimica: 'quimica', biologia: 'biologia', astronomia: 'astronomia',
+  tecnologia: 'tecnologia', informatica: 'tecnologia', robotica: 'tecnologia',
+  economia: 'economia', financas: 'economia', historia: 'humanas', geografia: 'humanas', humanas: 'humanas',
+  linguistica: 'linguagens', portugues: 'linguagens', linguagens: 'linguagens', ciencias: 'ciencias'
 };
 function fichaArea(area) {
   const chave = norm(area);
-  const entrada = Object.entries(FICHA_AREAS).find(([nome]) => chave.includes(nome));
-  const [tom, emoji] = entrada?.[1] || ['ciencias', '✧'];
-  return { cor: 'var(--tom-' + tom + ')', emoji, label: area };
+  const tom = Object.entries(AREAS).find(([nome]) => chave.includes(nome))?.[1] || 'ciencias';
+  return { cor: 'var(--tom-' + tom + ')', icone: ICONES_AREA[tom] };
 }
 
 function classificarParticipacao(valor) {
@@ -519,7 +623,6 @@ function htmlLinksFicha(item) {
 function abrirModal(o) {
   const overlay = document.getElementById('modalOverlay');
   const modal = document.getElementById('modal');
-  ultimoFocoModal = document.activeElement;
   overlay.style.setProperty('--modal-color', fichaArea(o.area).cor);
   modal.style.setProperty('--modal-color', fichaArea(o.area).cor);
   modal.scrollTop = 0;
@@ -546,10 +649,7 @@ function abrirModal(o) {
   modalBodyOriginal = body;
   modalOlimpiadaAtual = o;
   document.getElementById('modalBody').innerHTML = body;
-  overlay.inert = false;
-  overlay.classList.add('aberto');
-  document.body.style.overflow = 'hidden';
-  document.getElementById('modalFechar').focus();
+  abrirPainelLateral();
   atualizarCronogramaFicha();
   if (!calendarioCarregado) carregarCalendario().then(atualizarCronogramaFicha);
 }
@@ -615,23 +715,22 @@ function voltarDoDetalhe() {
   document.querySelector('.modal-detalhes-btn')?.focus({ preventScroll: true });
 }
 
+function abrirPainelLateral() {
+  const overlay = document.getElementById('modalOverlay');
+  if (!overlay.classList.contains('aberto')) ultimoFocoModal = document.activeElement;
+  overlay.inert = false;
+  overlay.classList.add('aberto');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('modalFechar').focus();
+}
+
 function fecharModal() {
   const overlay = document.getElementById('modalOverlay');
-  // GUARDA (auditoria 2026-07): sem isto, os 3 listeners globais de Escape
-  // (fecharModal/fecharModalProva/fecharModalResultado) rodavam sempre os
-  // 3 incondicionalmente a cada Escape, mesmo com só um overlay aberto de
-  // fato — hoje inofensivo (overlays cobrem a tela inteira e impedem abrir
-  // dois ao mesmo tempo), mas uma mudança futura que permita overlays
-  // simultâneos faria este fechar "no escuro" resetar body.style.overflow
-  // e inert de um modal que devia continuar aberto.
   if (!overlay.classList.contains('aberto')) return;
   overlay.classList.remove('aberto');
   overlay.inert = true;
   document.body.style.overflow = '';
-  // Devolve o foco ao card que abriu o modal, se ele ainda existir na
-  // página (pode ter sumido caso a lista tenha sido refiltrada enquanto
-  // o modal estava aberto).
-  if (ultimoFocoModal && document.body.contains(ultimoFocoModal)) ultimoFocoModal.focus();
+  if (ultimoFocoModal?.isConnected) ultimoFocoModal.focus();
   ultimoFocoModal = null;
 }
 document.getElementById('modalFechar').addEventListener('click', fecharModal);
@@ -687,7 +786,7 @@ function renderCards(lista) {
     const status = participacao === 'inscricao' && datas ? statusCartao(o._status) : '';
     const info = fichaArea(o.area);
     return cartaoPortal({
-      item: o, titulo: o.nome, etiqueta: o.area, cor: info.cor, marca: info.emoji,
+      item: o, titulo: o.nome, etiqueta: o.area, cor: info.cor, marca: iconeLinkFicha(info.icone),
       descricao: o.publico,
       rotulo, informacao: datas || esc(aviso), status, convite: participacao === 'convite'
     });
@@ -742,6 +841,7 @@ const ABAS_ORDEM = ['olimpiadas', 'calendario', 'vagas', 'trilhas'];
 const ABA_TAB_ID = { olimpiadas: 'tabOlimpiadas', calendario: 'tabCalendario', vagas: 'tabVagas', trilhas: 'tabTrilhas' };
 
 function trocarAba(aba, registrar = true) {
+  seletores.forEach(seletor => seletor.abrir(false));
   if (aba !== 'olimpiadas') document.getElementById('toast').classList.remove('visivel');
   if (aba === 'resultados') aba = 'calendario';
   if (aba !== 'inicio' && !ABAS_ORDEM.includes(aba)) aba = 'inicio';
@@ -843,7 +943,7 @@ function mesesTocadosPeloPeriodo(per) {
 const MESES_PT       = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MESES_PT_LONGO = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
-let PROVAS_TODAS  = [];
+let eventosPublicos = [];
 let calMesAtual   = null;
 let calDiaSelecionado = null; // dia (1-31) escolhido na grade do mês, ou null = mês inteiro
 /* Mesmo raciocínio do "primeiraRender" da aba Olimpíadas (evitar repetir a
@@ -1067,380 +1167,6 @@ function itensNoMes(itens, ano, mes) {
   });
 }
 
-function fecharModalCalendario(cfg) {
-  const overlay = cfg.els.overlay;
-  // GUARDA (auditoria 2026-07): mesmo raciocínio de fecharModal() acima —
-  // evita fechar "no escuro" quando o overlay já está fechado.
-  if (!overlay.classList.contains('aberto')) return;
-  overlay.classList.remove('aberto');
-  overlay.inert = true;
-  document.body.style.overflow = '';
-  const ultimoFoco = cfg.getUltimoFoco();
-  if (ultimoFoco && document.body.contains(ultimoFoco)) ultimoFoco.focus();
-  cfg.setUltimoFoco(null);
-}
-
-const CAL_CFG = {
-  els: { overlay: document.getElementById('provaOverlay') },
-  getUltimoFoco: () => ultimoFocoModalProva, setUltimoFoco: (v) => { ultimoFocoModalProva = v; },
-  montarColunaData: (item, per, cor) => {
-    if (per) {
-      if (per.eRange) {
-        const mesmoMes = per.inicio.getMonth() === per.fim.getMonth()
-                       && per.inicio.getFullYear() === per.fim.getFullYear();
-        if (mesmoMes) {
-          // Caso comum: início e fim no mesmo mês — "22–25" + "Jul"
-          const d1 = String(per.inicio.getDate()).padStart(2,'0');
-          const d2 = String(per.fim.getDate()).padStart(2,'0');
-          const mesS = MESES_PT[per.inicio.getMonth()];
-          return `
-            <div class="prova-date-col" style="--pc:${cor}">
-              <span class="pd-range">${d1}–${d2}</span>
-              <span class="pd-mes">${mesS}</span>
-              <span class="pd-range-label">período</span>
-            </div>`;
-        }
-        // Período cruza o mês (ou o ano): a coluna é estreita demais para
-        // "24 de Agosto a 9 de Setembro", então cada ponta vira "DD/MM"
-        // empilhada com uma seta entre elas; se o ano também mudar, ele é
-        // anexado só na ponta necessária ("28/12" → "05/01/27").
-        const fmtCurta = (dt, incluirAno) => {
-          const dd = String(dt.getDate()).padStart(2,'0');
-          const mm = String(dt.getMonth()+1).padStart(2,'0');
-          return incluirAno ? `${dd}/${mm}/${String(dt.getFullYear()).slice(-2)}` : `${dd}/${mm}`;
-        };
-        const anosDiferentes = per.inicio.getFullYear() !== per.fim.getFullYear();
-        return `
-          <div class="prova-date-col prova-date-col--cross" style="--pc:${cor}">
-            <span class="pd-cross">${fmtCurta(per.inicio, anosDiferentes)}</span>
-            <span class="pd-cross-seta" aria-hidden="true">↓</span>
-            <span class="pd-cross">${fmtCurta(per.fim, anosDiferentes)}</span>
-            <span class="pd-range-label">período</span>
-          </div>`;
-      }
-      const dia  = String(per.inicio.getDate()).padStart(2,'0');
-      const mesS = MESES_PT[per.inicio.getMonth()];
-      return `
-        <div class="prova-date-col" style="--pc:${cor}">
-          <span class="pd-day">${dia}</span>
-          <span class="pd-mes">${mesS}</span>
-        </div>`;
-    }
-    return `
-      <div class="prova-date-col" style="--pc:${cor}">
-        <span class="pd-range" style="font-size:.65rem">${esc(item.data) || '?'}</span>
-        <span class="pd-range-label">data</span>
-      </div>`;
-  },
-  montarTags: (item, per) => {
-    let tagsHtml = '';
-    if (per && per.eRange) {
-      const duracao = Math.round((per.fim - per.inicio) / 86400000) + 1;
-      tagsHtml += `<span class="prova-tag periodo-range">📆 ${duracao} dias de aplicação</span>`;
-    }
-    if (item.publico) tagsHtml += `<span class="prova-tag publico">👥 ${esc(item.publico)}</span>`;
-    if (item.local)   tagsHtml += `<span class="prova-tag local">📍 ${esc(item.local)}</span>`;
-    if (item.horario) tagsHtml += `<span class="prova-tag horario">🕐 ${esc(item.horario)}</span>`;
-    return tagsHtml;
-  },
-  montarColunaDias: (item, per, hoje) => {
-    if (!per) return '';
-    const diasR   = Math.round((per.inicio - hoje) / 86400000);
-    const diasFim = per.fim ? Math.round((per.fim - hoje) / 86400000) : null;
-
-    let cls = 'passado', label = 'data passada', numStr = '';
-    if (diasR === 0) {
-      cls = 'hoje'; label = per.eRange ? 'começa hoje' : 'hoje!'; numStr = '🎯';
-    } else if (diasFim !== null && diasFim >= 0 && diasR < 0) {
-      cls = 'hoje'; label = 'em curso'; numStr = '▶';
-    } else if (diasFim !== null && diasFim < 0 && diasR < 0) {
-      numStr = `${Math.abs(diasFim)}d`;
-    } else if (diasR > 0 && diasR <= 14) {
-      cls = 'breve'; label = 'para início'; numStr = `${diasR}d`;
-    } else if (diasR > 14) {
-      cls = 'futuro'; label = 'para início'; numStr = `${diasR}d`;
-    } else {
-      numStr = `${Math.abs(diasR)}d`;
-    }
-    return `
-      <div class="prova-dias-col">
-        <span class="prova-dias-num ${cls}">${numStr}</span>
-        <span class="prova-dias-label">${label}</span>
-      </div>`;
-  },
-};
-
-function abrirModalProva(idx) {
-  const p     = PROVAS_TODAS[idx];
-  const info  = areaInfo(p.area);
-  const cor   = info.cor;
-  const per   = p._periodo;
-  const hoje  = hojeSemHora();
-
-  const overlay = document.getElementById('provaOverlay');
-  const modal   = document.getElementById('provaModal');
-  ultimoFocoModalProva = document.activeElement;
-  overlay.style.setProperty('--pm-color', cor);
-  modal.style.setProperty('--pm-color', cor);
-  overlay.style.setProperty('--modal-color', cor);
-  modal.scrollTop = 0;
-  modal.style.setProperty('--modal-color', cor);
-
-  document.getElementById('pmBadge').textContent  = `${info.emoji} ${info.label || 'Olimpíada'}`;
-  document.getElementById('pmTitulo').textContent = p.nome;
-  document.getElementById('pmFase').textContent   = p.fase || '';
-  document.getElementById('pmFase').style.display = p.fase ? '' : 'none';
-
-  let body = '';
-
-
-  if (per) {
-    let valorPeriodo, labelPeriodo, diasInfo = '';
-    if (per.eRange) {
-      const d1   = per.inicio.getDate();
-      const d2   = per.fim.getDate();
-      const mes1 = MESES_PT_LONGO[per.inicio.getMonth()];
-      const mes2 = MESES_PT_LONGO[per.fim.getMonth()];
-      const ano1 = per.inicio.getFullYear();
-      const ano2 = per.fim.getFullYear();
-
-      if (ano1 !== ano2) {
-        // Períodos que cruzam o ano (ex.: 28/12/2026 a 05/01/2027)
-        valorPeriodo = `${d1} de ${mes1} de ${ano1} a ${d2} de ${mes2} de ${ano2}`;
-      } else if (per.inicio.getMonth() !== per.fim.getMonth()) {
-        // Períodos que cruzam o mês, mesmo ano (ex.: 24/08 a 09/09/2026)
-        valorPeriodo = `${d1} de ${mes1} a ${d2} de ${mes2} de ${ano1}`;
-      } else {
-        // Mesmo mês (caso mais comum)
-        valorPeriodo = `${d1} a ${d2} de ${mes1} de ${ano1}`;
-      }
-      labelPeriodo  = 'Período de realização';
-      const duracao = Math.round((per.fim - per.inicio) / 86400000) + 1;
-      diasInfo = `${duracao} dia${duracao !== 1 ? 's' : ''} de duração`;
-
-      const diasIni = Math.round((per.inicio - hoje) / 86400000);
-      const diasFim = Math.round((per.fim - hoje) / 86400000);
-      let statusCls, statusTxt;
-      if (diasIni > 0 && diasIni <= 14) { statusCls = 'breve';   statusTxt = `⏳ Começa em ${diasIni} dia${diasIni !== 1 ? 's' : ''}`; }
-      else if (diasIni > 14)             { statusCls = 'futuro';  statusTxt = `📅 Começa em ${diasIni} dias`; }
-      else if (diasFim >= 0)             { statusCls = 'hoje';    statusTxt = `▶️ Em andamento — encerra em ${diasFim} dia${diasFim !== 1 ? 's' : ''}`; }
-      else                               { statusCls = 'passado'; statusTxt = 'Período informado já passou'; }
-      body += `<div class="pm-status ${statusCls}">${statusTxt}</div>`;
-    } else {
-      const d    = per.inicio;
-      const semana = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
-      valorPeriodo = `${d.getDate()} de ${MESES_PT_LONGO[d.getMonth()]} de ${d.getFullYear()} (${semana[d.getDay()]})`;
-      labelPeriodo = 'Data de realização';
-
-      const diasR = Math.round((d - hoje) / 86400000);
-      let statusCls, statusTxt;
-      if (diasR === 0)           { statusCls = 'hoje';    statusTxt = `🎯 É hoje!`; }
-      else if (diasR > 0 && diasR <= 14) { statusCls = 'breve';  statusTxt = `⏳ Em ${diasR} dia${diasR !== 1 ? 's' : ''}`; }
-      else if (diasR > 14)       { statusCls = 'futuro';  statusTxt = `📅 Em ${diasR} dias`; }
-      else                       { statusCls = 'passado'; statusTxt = `Data informada há ${Math.abs(diasR)} dias`; }
-      body += `<div class="pm-status ${statusCls}">${statusTxt}</div>`;
-    }
-
-    body += per.eRange ? `
-    <div class="pm-periodo">
-      <span class="pm-periodo-icon">📅</span>
-      <div class="pm-periodo-info">
-        <span class="pm-periodo-label">${labelPeriodo}</span>
-        <span class="pm-periodo-valor">${valorPeriodo}</span>
-        ${diasInfo ? `<span class="pm-periodo-dias">${diasInfo}</span>` : ''}
-      </div>
-    </div>
-    <div class="pm-periodo-grid">
-      <div class="pm-periodo-box">
-        <span class="pm-periodo-box-label">🟢 Início</span>
-        <span class="pm-periodo-box-val">${String(per.inicio.getDate()).padStart(2,'0')}/${String(per.inicio.getMonth()+1).padStart(2,'0')}/${per.inicio.getFullYear()}</span>
-        <span class="pm-periodo-box-dia">${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][per.inicio.getDay()]}</span>
-      </div>
-      <div class="pm-periodo-arrow">→</div>
-      <div class="pm-periodo-box encerramento">
-        <span class="pm-periodo-box-label">🔴 Encerramento</span>
-        <span class="pm-periodo-box-val">${String(per.fim.getDate()).padStart(2,'0')}/${String(per.fim.getMonth()+1).padStart(2,'0')}/${per.fim.getFullYear()}</span>
-        <span class="pm-periodo-box-dia">${['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][per.fim.getDay()]}</span>
-      </div>
-    </div>` : `
-    <div class="pm-periodo">
-      <span class="pm-periodo-icon">📅</span>
-      <div class="pm-periodo-info">
-        <span class="pm-periodo-label">${labelPeriodo}</span>
-        <span class="pm-periodo-valor">${valorPeriodo}</span>
-        ${diasInfo ? `<span class="pm-periodo-dias">${diasInfo}</span>` : ''}
-      </div>
-    </div>`;
-  } else if (p.data) {
-    body += `
-    <div class="pm-periodo">
-      <span class="pm-periodo-icon">📅</span>
-      <div class="pm-periodo-info">
-        <span class="pm-periodo-label">Data / período</span>
-        <span class="pm-periodo-valor">${esc(p.data)}</span>
-      </div>
-    </div>`;
-  }
-
-  const svgUsers   = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
-  const svgPin     = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
-  const svgClock   = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`;
-
-  if (p.publico) body += `<div class="pm-row">${svgUsers}<div class="pm-row-content"><span class="pm-row-label">Público-alvo</span><span class="pm-row-value">${esc(p.publico)}</span></div></div>`;
-  if (p.local)   body += `<div class="pm-row">${svgPin}<div class="pm-row-content"><span class="pm-row-label">Local de realização</span><span class="pm-row-value">${esc(p.local)}</span></div></div>`;
-  if (p.horario) body += `<div class="pm-row">${svgClock}<div class="pm-row-content"><span class="pm-row-label">Horário</span><span class="pm-row-value">${esc(p.horario)}</span></div></div>`;
-
-  document.getElementById('pmBody').innerHTML = body + htmlLinksFicha(p);
-  overlay.inert = false;
-  overlay.classList.add('aberto');
-  document.body.style.overflow = 'hidden';
-  document.getElementById('pmFechar').focus();
-}
-
-function fecharModalProva() { fecharModalCalendario(CAL_CFG); }
-document.getElementById('pmFechar').addEventListener('click', fecharModalProva);
-document.getElementById('provaOverlay').addEventListener('click', e => {
-  if (e.target === document.getElementById('provaOverlay')) fecharModalProva();
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModalProva(); });
-criarFocusTrap(document.getElementById('provaModal'));
-
-
-let RESULTADOS_TODOS = [];
-
-/* Parser CSV da aba "Calendário de Resultados": A=Olimpíada B=Área C=Fase D=Data E=Site F=Instagram */
-
-const RES_CFG = {
-  els: { overlay: document.getElementById('resultadoOverlay') },
-  getUltimoFoco: () => ultimoFocoModalResultado, setUltimoFoco: (v) => { ultimoFocoModalResultado = v; },
-  montarColunaData: (item, per, cor) => {
-    if (per) {
-      const dia  = String(per.inicio.getDate()).padStart(2,'0');
-      const mesS = MESES_PT[per.inicio.getMonth()];
-      return `
-        <div class="prova-date-col" style="--pc:${cor}">
-          <span class="pd-day">${dia}</span>
-          <span class="pd-mes">${mesS}</span>
-        </div>`;
-    }
-    return `
-      <div class="prova-date-col" style="--pc:${cor}">
-        <span class="pd-range" style="font-size:.65rem">${esc(item.data) || '?'}</span>
-        <span class="pd-range-label">data</span>
-      </div>`;
-  },
-  montarTags: (item) => {
-    let tagsHtml = '';
-    const temSite  = isValidURL(normalizarURL(item.site));
-    const temInsta = isValidURL(normalizarURL(item.instagram));
-    if (temSite)  tagsHtml += `<span class="prova-tag publico">🔗 Site oficial</span>`;
-    if (temInsta) tagsHtml += `<span class="prova-tag local">📷 Instagram</span>`;
-    return tagsHtml;
-  },
-  montarColunaDias: (item, per, hoje) => {
-    if (!per) return '';
-    const diasR = Math.round((per.inicio - hoje) / 86400000);
-    let cls = 'passado', label = 'data prevista', numStr = '';
-    if (diasR === 0) {
-      cls = 'hoje'; label = 'hoje!'; numStr = '🎯';
-    } else if (diasR > 0 && diasR <= 14) {
-      cls = 'breve'; label = 'para divulgar'; numStr = `${diasR}d`;
-    } else if (diasR > 14) {
-      cls = 'futuro'; label = 'para divulgar'; numStr = `${diasR}d`;
-    } else {
-      numStr = `${Math.abs(diasR)}d`;
-    }
-    return `
-      <div class="prova-dias-col">
-        <span class="prova-dias-num ${cls}">${numStr}</span>
-        <span class="prova-dias-label">${label}</span>
-      </div>`;
-  },
-};
-
-function abrirModalResultado(idx) {
-  const r     = RESULTADOS_TODOS[idx];
-  const info  = areaInfo(r.area);
-  const cor   = info.cor;
-  const per   = r._periodo;
-  const hoje  = hojeSemHora();
-
-  const overlay = document.getElementById('resultadoOverlay');
-  const modal   = document.getElementById('resultadoModal');
-  ultimoFocoModalResultado = document.activeElement;
-  overlay.style.setProperty('--pm-color', cor);
-  modal.style.setProperty('--pm-color', cor);
-  overlay.style.setProperty('--modal-color', cor);
-  modal.scrollTop = 0;
-  modal.style.setProperty('--modal-color', cor);
-
-  document.getElementById('rmBadge').textContent  = `${info.emoji} ${info.label || 'Olimpíada'}`;
-  document.getElementById('rmTitulo').textContent = r.nome;
-  document.getElementById('rmFase').textContent   = r.fase || '';
-  document.getElementById('rmFase').style.display = r.fase ? '' : 'none';
-
-  let body = '';
-
-
-  if (per) {
-    const d = per.inicio;
-    const semana = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
-    const valorData = `${d.getDate()} de ${MESES_PT_LONGO[d.getMonth()]} de ${d.getFullYear()} (${semana[d.getDay()]})`;
-
-    const diasR = Math.round((d - hoje) / 86400000);
-    let statusCls, statusTxt;
-    if (diasR === 0)                   { statusCls = 'hoje';    statusTxt = 'Divulgação prevista para hoje'; }
-    else if (diasR > 0 && diasR <= 14) { statusCls = 'breve';   statusTxt = `⏳ Em ${diasR} dia${diasR !== 1 ? 's' : ''}`; }
-    else if (diasR > 14)               { statusCls = 'futuro';  statusTxt = `📅 Em ${diasR} dias`; }
-    else                                { statusCls = 'passado'; statusTxt = 'Data prevista já passou. Confira a fonte oficial.'; }
-    body += `<div class="pm-status ${statusCls}">${statusTxt}</div>`;
-
-    body += `
-    <div class="pm-periodo">
-      <span class="pm-periodo-icon">📅</span>
-      <div class="pm-periodo-info">
-        <span class="pm-periodo-label">Data prevista de divulgação</span>
-        <span class="pm-periodo-valor">${valorData}</span>
-      </div>
-    </div>`;
-  } else if (r.data) {
-    body += `
-    <div class="pm-periodo">
-      <span class="pm-periodo-icon">📅</span>
-      <div class="pm-periodo-info">
-        <span class="pm-periodo-label">Data prevista de divulgação</span>
-        <span class="pm-periodo-valor">${esc(r.data)}</span>
-      </div>
-    </div>`;
-  }
-
-  const siteUrl  = normalizarURL(r.site);
-  const instaUrl = normalizarURL(r.instagram);
-  const temSite  = isValidURL(siteUrl);
-  const temInsta = isValidURL(instaUrl);
-
-  if (temSite || temInsta) {
-    body += `<div class="modal-section"><div class="modal-section-title">Links Oficiais</div><div class="modal-links">`;
-    if (temSite)  body += `<a class="modal-link-btn site" href="${esc(siteUrl)}" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Site Oficial</a>`;
-    if (temInsta) body += `<a class="modal-link-btn insta" href="${esc(instaUrl)}" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>Instagram</a>`;
-    body += `</div></div>`;
-  }
-
-  document.getElementById('rmBody').innerHTML = body;
-  overlay.inert = false;
-  overlay.classList.add('aberto');
-  document.body.style.overflow = 'hidden';
-  document.getElementById('rmFechar').focus();
-}
-
-function fecharModalResultado() { fecharModalCalendario(RES_CFG); }
-document.getElementById('rmFechar').addEventListener('click', fecharModalResultado);
-document.getElementById('resultadoOverlay').addEventListener('click', e => {
-  if (e.target === document.getElementById('resultadoOverlay')) fecharModalResultado();
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModalResultado(); });
-criarFocusTrap(document.getElementById('resultadoModal'));
-
 /* ===== VAGAS OLÍMPICAS ===== */
 
 let VAGAS_TODAS = [];
@@ -1527,7 +1253,6 @@ function abrirModalVaga(v) {
   const urgente = status === 'urgente';
   const corDourada = 'var(--dourado-vagas)';
 
-  ultimoFocoModal = document.activeElement;
 
   overlay.style.setProperty('--modal-color', corDourada);
   modal.scrollTop = 0;
@@ -1596,10 +1321,7 @@ function abrirModalVaga(v) {
   }
 
   document.getElementById('modalBody').innerHTML = body;
-  overlay.inert = false;
-  overlay.classList.add('aberto');
-  document.body.style.overflow = 'hidden';
-  document.getElementById('modalFechar').focus();
+  abrirPainelLateral();
 }
 
 document.getElementById('gridVagas').addEventListener('click', e => {
@@ -1710,7 +1432,6 @@ function abrirModalTrilha(t) {
   const modal   = document.getElementById('modal');
   const corVerde = 'var(--verde-trilhas)';
 
-  ultimoFocoModal = document.activeElement;
 
   overlay.style.setProperty('--modal-color', corVerde);
   modal.scrollTop = 0;
@@ -1768,10 +1489,7 @@ function abrirModalTrilha(t) {
   }
 
   document.getElementById('modalBody').innerHTML = body;
-  overlay.inert = false;
-  overlay.classList.add('aberto');
-  document.body.style.overflow = 'hidden';
-  document.getElementById('modalFechar').focus();
+  abrirPainelLateral();
 }
 
 document.getElementById('gridTrilhas').addEventListener('click', e => {
@@ -1920,6 +1638,7 @@ const CAL_EL = Object.fromEntries(
 let calTipo = 'todos';
 let fontesCalendario = {};
 let eventosCalendario = [];
+let agendaNaTela = [];
 let catalogoDisponivel = false;
 let calendarioCarregado = false;
 let cargaCalendario;
@@ -1941,7 +1660,7 @@ function montarAgenda() {
     if (dFim || o.termino) marcos.push({ ...base, fase: 'Encerramento das inscrições', _periodo: periodoDeMarco(dFim) });
     return marcos;
   });
-  eventosCalendario = [...inscricoes, ...PROVAS_TODAS, ...RESULTADOS_TODOS];
+  eventosCalendario = [...inscricoes, ...eventosPublicos];
   if (calendarioCarregado) renderCalendario();
 }
 
@@ -1951,7 +1670,7 @@ function renderCalendario() {
   const diaComFoco = Grade.contains(document.activeElement);
   const busca = norm(Busca.value);
   const base = eventosCalendario.filter(item =>
-    calTipo === 'todos' || item._tipo === calTipo
+    item._periodo && (calTipo === 'todos' || item._tipo === calTipo) && atendeFiltroPublico(item.publico, publicoAtivo)
   );
   const filtrados = busca ? base.filter(item => item._busca.includes(busca)) : base;
   const hoje = hojeSemHora();
@@ -2004,28 +1723,27 @@ function renderCalendario() {
   if (diaAtual) Grade.querySelector(`[data-dia="${diaAtual}"]`)?.focus({ preventScroll: true });
 
   const lista = calDiaSelecionado ? diaComEventos.get(calDiaSelecionado) || [] : noMes;
-  const pendentes = calDiaSelecionado ? [] : filtrados.filter(item => !item._periodo);
+  agendaNaTela = lista;
   const rotulo = calDiaSelecionado ? `${calDiaSelecionado} de ${MESES_PT_LONGO[mes]}` : `${MESES_PT_LONGO[mes]} ${ano}`;
   Stats.innerHTML = `<strong>${lista.length}</strong> ${lista.length === 1 ? 'evento' : 'eventos'} em ${rotulo}` +
     (calDiaSelecionado ? ' · <button type="button" class="cal-ver-mes">Ver mês inteiro</button>' : '');
 
-  const renderLista = itens => itens.map(item => {
+  const renderItem = (item, indice) => {
     const tipo = TIPOS_CALENDARIO[item._tipo];
-    const cfg = item._tipo === 'resultado' ? RES_CFG : CAL_CFG;
-    const ehInscricao = item._tipo === 'inscricao';
-    return `<div class="prova-card" style="--pc:${tipo.cor}" data-tipo-evento="${item._tipo}" data-idx="${item._idx}"
-        role="button" tabindex="0" aria-label="${tipo.singular}: ${esc(item.nome)}${item.fase ? ', ' + esc(item.fase) : ''}">
-      ${item._periodo ? cfg.montarColunaData(item, item._periodo, tipo.cor) : '<div class="prova-date-col"><span class="pd-range-label">Sem data</span></div>'}
-      <div class="prova-info">
-        <h2 class="prova-nome">${esc(item.nome)}</h2>
-        ${item.fase ? `<div class="prova-fase">${esc(item.fase)}</div>` : ''}
-        <div class="prova-tags"><span class="prova-tag cal-tipo-tag">${tipo.singular}</span>${ehInscricao ? '' : cfg.montarTags(item, item._periodo)}</div>
-      </div>
-      ${ehInscricao ? '' : cfg.montarColunaDias(item, item._periodo, hoje)}
-    </div>`;
-  }).join('');
-  Body.innerHTML = (lista.length ? renderLista(lista) : '<p class="cal-empty">Nenhum evento para este período e filtros.</p>') +
-    (pendentes.length ? `<details class="cal-pendentes"><summary>Datas a confirmar (${pendentes.length})</summary><div class="prova-list">${renderLista(pendentes)}</div></details>` : '');
+    const { inicio, fim } = item._periodo;
+    const periodo = fim && +inicio !== +fim ? formatarPeriodoAgenda(item._periodo) : '';
+    const detalhes = [periodo, item.local, item.horario].filter(Boolean).join(' · ');
+    return `<button type="button" class="agenda-evento" style="--tipo-cor:${tipo.cor}" data-evento-agenda="${indice}"
+      aria-haspopup="dialog" aria-label="${tipo.singular}: ${esc(item.nome)}${item.fase ? ', ' + esc(item.fase) : ''}">
+      <span class="agenda-evento-data"><b>${String(inicio.getDate()).padStart(2, '0')}</b><small>${MESES_PT[inicio.getMonth()]}</small></span>
+      <span class="agenda-evento-info">
+        <span class="agenda-evento-tipo">${tipo.singular}${item.fase ? ' · ' + esc(item.fase) : ''}</span>
+        <strong>${esc(item.nome)}</strong>
+        ${detalhes ? '<small>' + esc(detalhes) + '</small>' : ''}
+      </span>
+    </button>`;
+  };
+  Body.innerHTML = lista.length ? lista.map(renderItem).join('') : '<p class="cal-empty">Nenhum evento para este período e filtros.</p>';
   const falhas = Object.keys(fontesCalendario).filter(tipo => !fontesCalendario[tipo]);
   Fontes.innerHTML = falhas.length
     ? `<p>Não foi possível atualizar: ${falhas.map(tipo => tipo === 'eventos' ? 'eventos' : 'inscrições').join(', ')}.</p><button type="button" class="chip" data-tentar-calendario>Tentar novamente</button>`
@@ -2099,22 +1817,44 @@ CAL_EL.Fontes.addEventListener('click', e => {
     if (document.activeElement === document.body) CAL_EL.Busca.focus({ preventScroll: true });
   });
 });
-function abrirEventoAgenda(card) {
-  const idx = +card.dataset.idx;
-  if (card.dataset.tipoEvento === 'inscricao') abrirModal(TODOS[idx]);
-  else if (card.dataset.tipoEvento === 'resultado') abrirModalResultado(idx);
-  else abrirModalProva(idx);
+function abrirEventoAgenda(evento) {
+  const overlay = document.getElementById('modalOverlay');
+  const painel = document.getElementById('modal');
+  const tipo = TIPOS_CALENDARIO[evento._tipo];
+  const tom = fichaArea(evento.area).cor;
+  overlay.style.setProperty('--modal-color', tom);
+  painel.style.setProperty('--modal-color', tom);
+  painel.scrollTop = 0;
+  document.getElementById('modalBadge').className = 'modal-badge ficha-area';
+  document.getElementById('modalBadge').textContent = tipo.singular;
+  document.getElementById('modalTitulo').textContent = evento.nome;
+  modalOlimpiadaAtual = null;
+
+  const ficha = TODOS.find(o => o.id === (evento._tipo === 'inscricao' ? evento.id : evento.olimpiadaId));
+  const campos = [
+    ['Data ou período', formatarPeriodoAgenda(evento._periodo)],
+    ['Fase', evento.fase], ['Área', evento.area], ['Público-alvo', evento.publico],
+    ['Local', evento.local], ['Horário', evento.horario]
+  ];
+  const corpo = document.getElementById('modalBody');
+  corpo.innerHTML = htmlCamposFicha(campos) + htmlLinksFicha({
+    site: evento.site || ficha?.site,
+    instagram: evento.instagram || ficha?.instagram,
+    regulamento: ficha?.regulamento
+  });
+  if (ficha) {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'ficha-acao';
+    botao.textContent = 'Ver ficha da olimpíada';
+    botao.addEventListener('click', () => abrirModal(ficha));
+    corpo.append(botao);
+  }
+  abrirPainelLateral();
 }
 CAL_EL.Body.addEventListener('click', e => {
-  const card = e.target.closest('[data-tipo-evento]');
-  if (card) abrirEventoAgenda(card);
-});
-CAL_EL.Body.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  const card = e.target.closest('[data-tipo-evento]');
-  if (!card) return;
-  e.preventDefault();
-  abrirEventoAgenda(card);
+  const card = e.target.closest('[data-evento-agenda]');
+  if (card) abrirEventoAgenda(agendaNaTela[Number(card.dataset.eventoAgenda)]);
 });
 
 function carregarCalendario(forcar = false) {
@@ -2133,8 +1873,7 @@ function carregarCalendario(forcar = false) {
       eventos: eventos.status === 'fulfilled'
     };
     if (fontesCalendario.eventos) {
-      PROVAS_TODAS = prepararEventos(eventos.value.filter(item => item.tipo !== 'resultado'));
-      RESULTADOS_TODOS = prepararEventos(eventos.value.filter(item => item.tipo === 'resultado'));
+      eventosPublicos = prepararEventos(eventos.value);
     }
     calendarioCarregado = true;
     montarAgenda();
@@ -2143,14 +1882,14 @@ function carregarCalendario(forcar = false) {
 }
 
 function prepararEventos(itens) {
-  return itens.map((item, _idx) => {
+  return itens.map(item => {
     const inicio = parseDateBR(item.dataInicio);
     const fim = parseDateBR(item.dataFim);
     const periodo = inicio
       ? { inicio, fim, eRange: !!fim && +fim !== +inicio }
       : /\b\d{4}\b/.test(item.data) ? parsePeriodoProva(item.data) : null;
     return {
-      ...item, _idx, _tipo: item.tipo, _periodo: periodo,
+      ...item, _tipo: item.tipo, _periodo: periodo,
       _busca: norm([item.nome, item.area, item.fase, item.local].filter(Boolean).join(' '))
     };
   });

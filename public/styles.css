@@ -1223,3 +1223,68 @@
   .painel-lateral .modal, .portal-card { transition: none; }
   .portal-card:hover { transform: none; }
 }
+
+/* Controles do catálogo e da agenda. */
+#secaoOlimpiadas .controls-inner {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(150px, auto) minmax(165px, auto);
+  grid-template-areas: "busca ordenacao area publico" "acoes acoes acoes acoes";
+}
+#secaoOlimpiadas .search-wrap { grid-area: busca; min-width: 0; max-width: none; }
+#secaoOlimpiadas #busca:placeholder-shown::-webkit-search-cancel-button { display: none; }
+#sortWrap { grid-area: ordenacao; }
+#areaDropdownWrap { grid-area: area; }
+#secaoOlimpiadas .filtro-publico { grid-area: publico; }
+#secaoOlimpiadas .filters-fixos { grid-area: acoes; width: auto; order: 0; }
+#secaoOlimpiadas .area-dropdown-wrap, #secaoCalendario .filtro-publico { min-width: 0; }
+#secaoOlimpiadas .sort-btn, #secaoOlimpiadas .area-dropdown-btn { width: 100%; }
+.filtro-publico .area-dropdown-menu { max-height: min(50vh, 22rem); overflow-y: auto; overscroll-behavior: contain; }
+.area-dropdown-btn .btn-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#secaoOlimpiadas .filters-fixos .chip { min-height: 40px; padding-inline: 14px; }
+.chip-limpar { color: var(--dourado-texto); background: var(--dourado-lt); border-color: #b79456; }
+.chip-limpar:hover { color: var(--dourado-texto); background: #f1e1ba; border-color: var(--dourado-rico); }
+.portal-marca svg { width: 20px; height: 20px; }
+.cal-filtros { align-items: start; }
+#secaoCalendario .filtro-publico .area-dropdown-btn { min-height: 42px; }
+#calBody { gap: 8px; }
+.agenda-evento {
+  width: 100%; display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); align-items: center;
+  padding: 10px 12px; text-align: left; color: var(--text); background: color-mix(in srgb, var(--tipo-cor) 5%, white);
+  border: 1px solid color-mix(in srgb, var(--tipo-cor) 22%, white); border-radius: var(--r-sm); cursor: pointer; font: inherit;
+}
+.agenda-evento:hover { background: var(--bg); border-color: var(--controle); }
+.agenda-evento-data { color: var(--tipo-cor); }
+.agenda-evento-data b { display: block; font: 700 1.34rem/1 var(--font-display); }
+.agenda-evento-data small { font-size: .7rem; }
+.agenda-evento-info { padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--tipo-cor) 65%, white); overflow-wrap: anywhere; }
+.agenda-evento-info > * { display: block; }
+.agenda-evento-tipo { font-size: .74rem; font-weight: 750; color: var(--tipo-cor); }
+.agenda-evento strong { margin: 3px 0; font: 650 1rem/1.24 var(--font-display); }
+.agenda-evento-info small { color: var(--text-soft); font-size: .72rem; }
+.agenda-evento:focus-visible { outline: 2px solid var(--tipo-cor); outline-offset: 2px; }
+
+@media (min-width: 1024px) {
+  #secaoOlimpiadas .controls-inner {
+    grid-template-columns: minmax(130px, 1fr) auto minmax(150px, auto) minmax(165px, auto) auto;
+    grid-template-areas: "busca ordenacao area publico acoes";
+  }
+}
+@media (1024px <= width <= 1120px), (max-width: 680px) {
+  #secaoOlimpiadas #busca { padding-inline-end: 5px; }
+  #secaoOlimpiadas #busca::placeholder { font-size: .8rem; }
+}
+@media (max-width: 680px) {
+  #secaoOlimpiadas .controls-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "busca ordenacao" "area publico" "acoes acoes";
+    align-items: stretch; gap: 8px;
+  }
+  #secaoOlimpiadas .filters-fixos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #secaoOlimpiadas .filters-fixos .chip { justify-content: center; white-space: normal; padding-inline: 8px; }
+  #secaoOlimpiadas :is(#busca, .sort-btn, .area-dropdown-btn, .filters-fixos .chip),
+  #secaoCalendario .filtro-publico .area-dropdown-btn { min-height: 44px; }
+  #secaoOlimpiadas :is(.sort-btn, .area-dropdown-btn) { height: 100%; padding-inline: 8px; gap: 4px; }
+  #secaoOlimpiadas :is(#sortLabel, .btn-label) { min-width: 0; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+  #secaoOlimpiadas .sort-btn svg { flex-shrink: 0; }
+  #secaoOlimpiadas .sort-dropdown, #secaoOlimpiadas .filtro-publico .area-dropdown-menu { left: auto; right: 0; }
+  #secaoCalendario .filtro-publico { width: 100%; }
+}

@@ -151,10 +151,10 @@
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
       </svg>
-      <input id="busca" type="search" placeholder="Buscar olimpíada…" aria-label="Buscar olimpíada" />
+      <input id="busca" type="search" placeholder="Buscar olimpíada" aria-label="Buscar olimpíada" />
     </div>
     <div class="sort-wrap" id="sortWrap">
-      <button class="sort-btn" id="sortBtn" onclick="toggleSort()" aria-haspopup="true" aria-expanded="false">
+      <button class="sort-btn" id="sortBtn" aria-expanded="false" aria-controls="sortDropdown">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path d="M3 6h18M7 12h10M11 18h2"/>
         </svg>
@@ -164,45 +164,52 @@
         </svg>
       </button>
       <div class="sort-dropdown" id="sortDropdown">
-        <button class="sort-option ativo" data-sort="padrao" onclick="setSortOpcao('padrao')">
+        <button class="sort-option ativo" data-sort="padrao">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
           Padrão
         </button>
-        <button class="sort-option" data-sort="asc" onclick="setSortOpcao('asc')">
+        <button class="sort-option" data-sort="asc">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 6l3-3 3 3M6 3v18M13 6h8M13 12h6M13 18h4"/></svg>
           Nome A → Z
         </button>
-        <button class="sort-option" data-sort="desc" onclick="setSortOpcao('desc')">
+        <button class="sort-option" data-sort="desc">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 18l3 3 3-3M6 21V3M13 6h8M13 12h6M13 18h4"/></svg>
           Nome Z → A
         </button>
-        <button class="sort-option" data-sort="termino_asc" onclick="setSortOpcao('termino_asc')">
+        <button class="sort-option" data-sort="termino_asc">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           Encerramento mais próximo
         </button>
-        <button class="sort-option" data-sort="area" onclick="setSortOpcao('area')">
+        <button class="sort-option" data-sort="area">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><path d="M14 5h7M14 12h7M14 19h7"/></svg>
           Por área
         </button>
       </div>
     </div>
-    <!-- Chips sempre visíveis -->
-    <div class="filters-fixos" id="filtrosFixos"></div>
-    <!-- Dropdown de área — usado em todas as larguras de tela (decisão
-         2026-07: os chips de área específicos para desktop foram removidos;
-         ver auditoria-mmo-2026-07.md) -->
     <div class="area-dropdown-wrap" id="areaDropdownWrap">
-      <button class="area-dropdown-btn" id="areaDropdownBtn" onclick="toggleAreaDropdown()" aria-haspopup="true" aria-expanded="false">
+      <button class="area-dropdown-btn" id="areaDropdownBtn" aria-expanded="false" aria-controls="areaDropdownMenu" aria-label="Área: Todas as áreas">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/>
           <path d="M14 5h7M14 12h7M14 19h7"/>
         </svg>
-        <span class="btn-label" id="areaDropdownLabel">✨ Todas as áreas</span>
+        <span class="btn-label" id="areaDropdownLabel">Todas as áreas</span>
         <svg class="chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path d="M6 9l6 6 6-6"/>
         </svg>
       </button>
       <div class="area-dropdown-menu" id="areaDropdownMenu"></div>
+    </div>
+    <div class="area-dropdown-wrap filtro-publico">
+      <button type="button" class="area-dropdown-btn" id="catalogoPublicoBtn" aria-label="Público-alvo: Todos os públicos" aria-expanded="false" aria-controls="catalogoPublicoMenu">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-14a3 3 0 0 1 0 6m1 2a4 4 0 0 1 3 4v2"/></svg>
+        <span class="btn-label">Todos os públicos</span>
+        <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="area-dropdown-menu" id="catalogoPublicoMenu"></div>
+    </div>
+    <div class="filters-fixos" id="filtrosFixos">
+      <button type="button" class="chip chip-abertas" id="chipAbertas" aria-pressed="false"><span class="dot-pulse" aria-hidden="true"></span><span class="chip-label">Abertas agora</span></button>
+      <button type="button" class="chip chip-limpar" id="limparFiltros">Limpar filtros</button>
     </div>
   </div>
 </div>
@@ -239,8 +246,14 @@
       <button type="button" class="chip" data-tipo="inscricao" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Inscrições</button>
       <button type="button" class="chip" data-tipo="prova" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Provas</button>
       <button type="button" class="chip" data-tipo="resultado" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Resultados</button>
-      <button type="button" class="chip" data-tipo="etapa" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Etapas</button>
-      <button type="button" class="chip" data-tipo="outro" aria-pressed="false"><span class="cal-tipo-ponto" aria-hidden="true"></span>Outras datas</button>
+    </div>
+    <div class="area-dropdown-wrap filtro-publico">
+      <button type="button" class="area-dropdown-btn" id="calPublicoBtn" aria-label="Público-alvo: Todos os públicos" aria-expanded="false" aria-controls="calPublicoMenu">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-14a3 3 0 0 1 0 6m1 2a4 4 0 0 1 3 4v2"/></svg>
+        <span class="btn-label">Todos os públicos</span>
+        <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="area-dropdown-menu" id="calPublicoMenu"></div>
     </div>
     </div>
     </div>
@@ -336,21 +349,7 @@
 </div><!-- /secaoTrilhas -->
 
 <!-- MODAL DE RESULTADO -->
-<div class="prova-overlay" id="resultadoOverlay" role="dialog" aria-modal="true" aria-labelledby="rmTitulo" inert>
-  <div class="prova-modal" id="resultadoModal">
-    <div class="pm-header">
-      <div class="pm-header-left">
-        <span class="pm-badge" id="rmBadge"></span>
-        <h2 class="pm-titulo" id="rmTitulo"></h2>
-        <div class="pm-fase"   id="rmFase"></div>
-      </div>
-      <button class="pm-close" id="rmFechar" aria-label="Fechar">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
-    <div class="pm-body" id="rmBody"></div>
-  </div>
-</div>
+
 
 <div class="modal-overlay painel-lateral" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" inert>
   <div class="modal" id="modal">
@@ -367,31 +366,11 @@
   </div>
 </div>
 
-<!-- MODAL DE PROVA -->
-<div class="prova-overlay" id="provaOverlay" role="dialog" aria-modal="true" aria-labelledby="pmTitulo" inert>
-  <div class="prova-modal" id="provaModal">
-    <div class="pm-header">
-      <div class="pm-header-left">
-        <span class="pm-badge" id="pmBadge"></span>
-        <h2 class="pm-titulo" id="pmTitulo"></h2>
-        <div class="pm-fase"   id="pmFase"></div>
-      </div>
-      <button class="pm-close" id="pmFechar" aria-label="Fechar">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
-    <div class="pm-body" id="pmBody"></div>
-  </div>
-</div>
+
 
 <footer>
-  <div>Movimento Meninas Olímpicas Brasília (MMO-BSB) · divisão vinculada ao Movimento Meninas Olímpicas Nacional</div>
-  <div>✨ Meninas olímpicas de hoje serão as mulheres nos espaços de decisão do amanhã. ✨</div>
-  <div style="margin-top:4px">
-    <a href="https://www.instagram.com/meninasolimpicas.brasilia/" target="_blank" rel="noopener noreferrer">@meninasolimpicas.brasilia</a>
-    &nbsp;·&nbsp;
-    <a href="https://www.instagram.com/meninas_olimpicas/" target="_blank" rel="noopener noreferrer">@meninas_olimpicas</a>
-  </div>
+  <div>Movimento Meninas Olímpicas Brasília — MMO BSB</div>
+  <div><a href="https://www.instagram.com/meninasolimpicas.brasilia/" target="_blank" rel="noopener noreferrer">@meninasolimpicas.brasilia</a></div>
 </footer>
 
 <button class="back-top" id="backTop" aria-label="Voltar ao topo">↑</button>
