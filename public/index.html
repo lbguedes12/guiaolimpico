@@ -295,7 +295,14 @@
         </div>
       </section>
       <section class="cal-agenda" aria-labelledby="calAgendaTitulo">
-        <h2 id="calAgendaTitulo">Agenda</h2>
+        <div class="cal-agenda-cabecalho">
+          <h2 id="calAgendaTitulo">Agenda</h2>
+          <button type="button" class="chip cal-pdf" id="calPdf" aria-describedby="calPdfEscopo" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17"><path d="M6 3h8l4 4v14H6zM14 3v5h4m-9 5h6m-6 4h6"/></svg>
+            PDF do mês
+          </button>
+        </div>
+        <p class="cal-pdf-escopo" id="calPdfEscopo">Inclui todos os eventos do mês exibido.</p>
         <div class="cal-stats" id="calStats" aria-live="polite" tabindex="-1"></div>
         <div class="prova-list" id="calBody" aria-live="polite">
           <div class="cal-empty"><span class="icon">📅</span>Carregando calendário olímpico…</div>
@@ -334,7 +341,6 @@
         </div>
       </div>
       </details>
-      <div class="vagas-intro-nota">⚠️ As regras e cronogramas mudam anualmente e variam de universidade para universidade — a leitura atenta do edital oficial vigente é indispensável antes de se inscrever.</div>
     </div>
 
     <div class="stats-bar"><span id="statsVagasTexto" aria-live="polite">Carregando…</span></div>
@@ -390,6 +396,30 @@
 
 <button class="back-top" id="backTop" aria-label="Voltar ao topo">↑</button>
 <div class="toast" id="toast" role="status"></div>
+
+<section id="calImpressao" hidden aria-label="Calendário Olímpico para impressão">
+  <header class="cal-impressao-cabecalho">
+    <div class="cal-impressao-marca">
+      <img src="imagens/logo-painel.webp" alt="" width="54" height="54" />
+      <p>Movimento Meninas Olímpicas Brasília</p>
+    </div>
+    <h1>Agenda Olímpica</h1>
+    <p id="calImpressaoMes"></p>
+  </header>
+  <p class="cal-impressao-resumo" id="calImpressaoResumo"></p>
+  <table class="cal-impressao-tabela">
+    <thead>
+      <tr><th scope="col">Data</th><th scope="col">Olimpíada e etapa <span id="calImpressaoReferencia"></span></th></tr>
+    </thead>
+    <tbody id="calImpressaoEventos"></tbody>
+  </table>
+  <footer class="cal-impressao-rodape">
+    <div>
+      <h2>Acompanhe o calendário online</h2>
+      <a href="https://novo-mmo-brasilia-demo.lbguedes12.workers.dev/#calendario">Guia Olímpico</a>
+    </div>
+  </footer>
+</section>
 
 <script src="script.js"></script>
 </body>

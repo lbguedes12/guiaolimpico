@@ -8,7 +8,9 @@
       --dourado-rico: #74511b;
       --dourado-lt: #f6eddb;
       --dourado-texto: #5e4219;
-      --dourado-vagas: #8c6627;
+      --dourado-vagas: #886006;
+      --roxo-trilhas: #6544ae;
+      --verde-acao: #18523d;
       --verde-trilhas: var(--verde);
       --rosa: #912d58;
       --rosa-bg: #f6eaf0;
@@ -1125,7 +1127,7 @@
 }
 .painel-lateral.aberto .modal { transform: translateX(0); }
 .painel-lateral .modal-header {
-  position: sticky; top: 0; z-index: 1;
+  position: sticky; top: 0; z-index: 3;
   padding: 24px; border-top: 4px solid var(--verde);
 }
 .portal-card {
@@ -1353,8 +1355,8 @@
   border-top: 1px solid var(--border);
 }
 #secaoOlimpiadas .faixa-busca #chipAbertas {
-  background: var(--verde-escuro);
-  border-color: var(--verde-escuro);
+  background: var(--verde-acao);
+  border-color: var(--verde-acao);
   color: white;
 }
 #secaoOlimpiadas .faixa-busca #chipAbertas .dot-pulse { background: currentColor; }
@@ -1402,8 +1404,8 @@
 
 :is(#tabOlimpiadas, #secaoOlimpiadas) { --cor-secao: var(--tom-ciencias); }
 :is(#tabCalendario, #secaoCalendario) { --cor-secao: #285bb1; }
-:is(#tabVagas, #secaoVagas) { --cor-secao: #886006; }
-:is(#tabTrilhas, #secaoTrilhas) { --cor-secao: #6544ae; }
+:is(#tabVagas, #secaoVagas) { --cor-secao: var(--dourado-vagas); }
+:is(#tabTrilhas, #secaoTrilhas) { --cor-secao: var(--roxo-trilhas); }
 .page-tab:is(:hover, :focus-visible, .ativo) {
   color: var(--cor-secao);
   background: color-mix(in srgb, var(--cor-secao) 9%, white);
@@ -1433,4 +1435,80 @@
   #secaoCalendario #calAreaWrap { border-inline-start: 0; }
   #secaoCalendario .cal-filtros { display: grid; }
   #secaoCalendario #calIrLista { min-height: 44px; }
+}
+
+.cal-agenda-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-agenda-cabecalho h2 { margin: 0; }
+.cal-pdf.chip {
+  min-height: 44px;
+  padding-inline: 12px;
+  color: white;
+  background: var(--verde-acao);
+  border-color: var(--verde-acao);
+}
+.cal-pdf.chip:hover { color: white; background: var(--verde); }
+.cal-pdf.chip:disabled { opacity: .55; cursor: default; }
+.cal-pdf-escopo { margin: 6px 0 10px; color: var(--text-soft); font-size: .76rem; }
+.painel-lateral .modal-body { isolation: isolate; }
+#calImpressao { display: none; }
+@page calendario-mmo { size: A4 portrait; margin: 15mm 14mm; }
+@media print {
+  html:has(body.imprimir-calendario) { scrollbar-gutter: auto; }
+  body.imprimir-calendario { background: white; margin: 0; min-height: 0; }
+  body.imprimir-calendario > :not(#calImpressao) { display: none !important; }
+  body.imprimir-calendario #calImpressao:not([hidden]) {
+    display: block; page: calendario-mmo; color: var(--text);
+    font-family: var(--font-body);
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .cal-impressao-cabecalho {
+    position: relative; isolation: isolate; overflow: hidden;
+    padding: 19pt 26pt 21pt; border: 0; border-left: 5pt solid #cfa85f;
+    background: linear-gradient(112deg, var(--verde-escuro) 30%, var(--verde) 100%);
+    color: white; break-inside: avoid; break-after: avoid-page;
+  }
+  .cal-impressao-cabecalho::after {
+    content: ""; position: absolute; z-index: -1; right: -105pt; top: -105pt;
+    width: 260pt; height: 260pt; border: 1pt solid #cfa85f55; border-radius: 50%;
+    box-shadow: 0 0 0 16pt #cfa85f15, 0 0 0 35pt #cfa85f12, 0 0 0 56pt #cfa85f0d;
+  }
+  .cal-impressao-marca { display: flex; align-items: center; gap: 11pt; }
+  .cal-impressao-marca img { width: 40pt; height: 40pt; object-fit: contain; }
+  .cal-impressao-marca p { font-size: 9pt; font-weight: 650; }
+  .cal-impressao-cabecalho h1 { margin-top: 13pt; color: white; font: 650 34pt/1.06 var(--font-display); }
+  #calImpressaoMes { margin-top: 7pt; color: #f6daa4; font-size: 12pt; font-weight: 700; }
+  .cal-impressao-resumo {
+    display: flex; flex-wrap: wrap; gap: 8pt 23pt;
+    padding: 9pt 15pt; margin: 0 0 14pt; background: var(--dourado-lt);
+    font-size: 9pt; color: var(--text); break-after: avoid-page;
+  }
+  .cal-impressao-resumo b { margin-right: 2pt; color: var(--tipo-cor); }
+  .cal-impressao-aviso {
+    margin: 0 0 10pt; padding: 5pt 9pt; border-left: 2pt solid var(--dourado);
+    color: var(--dourado-texto); font-size: 8.5pt; break-after: avoid-page;
+  }
+  .cal-impressao-tabela { width: 100%; border-collapse: separate; border-spacing: 0; line-height: 1.3; }
+  .cal-impressao-tabela thead { display: table-header-group; }
+  .cal-impressao-tabela tr { break-inside: avoid; }
+  .cal-impressao-tabela th {
+    padding: 6pt 11pt; text-align: left; background: var(--verde-bg);
+    color: var(--verde-escuro); font-size: 8pt; font-weight: 750;
+  }
+  .cal-impressao-tabela th:first-child { text-align: center; }
+  #calImpressaoReferencia { float: right; margin-left: 10pt; color: var(--verde); font-weight: 650; }
+  .cal-impressao-tabela td { padding: 7pt 11pt; border-bottom: .6pt solid var(--border); overflow-wrap: anywhere; }
+  .cal-impressao-data { width: 55pt; text-align: center; vertical-align: middle; }
+  .cal-impressao-data b { display: block; color: var(--verde-escuro); font: 700 19pt/1 var(--font-display); }
+  .cal-impressao-data span { color: var(--text-soft); font-size: 7pt; font-weight: 700; text-transform: uppercase; }
+  .cal-impressao-evento { border-left: 2pt solid var(--tipo-cor); vertical-align: middle; }
+  .cal-impressao-evento strong { display: block; margin-top: 2pt; color: var(--text); font-size: 11pt; }
+  .cal-impressao-etapa { color: var(--tipo-cor); font-size: 8pt; font-weight: 750; }
+  .cal-impressao-detalhes { margin-top: 2pt; color: var(--text-soft); font-size: 8pt; }
+  .cal-impressao-rodape {
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12pt;
+    margin: 14pt 0 0; padding: 7pt 15pt; border-top: 2pt solid var(--dourado);
+    background: var(--verde-bg); color: var(--verde-escuro); text-align: left; break-inside: avoid;
+  }
+  .cal-impressao-rodape h2 { margin-bottom: 3pt; font: 650 13pt/1.2 var(--font-display); }
+  .cal-impressao-rodape a { color: var(--verde); font-size: 9pt; font-weight: 650; text-decoration: underline; }
 }

@@ -607,6 +607,7 @@ const LINKS_FICHA = [
   ['instagram', 'Instagram', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'],
   ['edital', 'Edital', '<path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9zM13 3v6h6M9 13h6M9 17h6"/>'],
   ['informacoesUrl', 'Mais informações', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>'],
+  ['edital', 'Edital oficial', '<path d="M6 3h9l3 3v15H6zM9 10h6M9 14h6"/>'],
   ['regulamento', 'Regulamento', '<path d="M6 3h9l3 3v15H6zM9 10h6M9 14h6"/>']
 ];
 
@@ -757,9 +758,9 @@ function datasCartao(inicio, fim) {
   ].filter(Boolean).join('');
 }
 
-function cartaoPortal({ item, titulo, etiqueta, cor, marca, descricao, rotulo, informacao, status, convite }) {
+function cartaoPortal({ item, titulo, etiqueta, cor, marca, descricao, rotulo, informacao, status, convite, acao = 'Ver ficha completa', acessivel = acao + ': ' + titulo }) {
   return `<article class="card portal-card" style="--tom:${cor}" data-idx="${item._idx}" role="button" tabindex="0"
-    aria-haspopup="dialog" aria-label="Ver ficha completa: ${esc(titulo)}">
+    aria-haspopup="dialog" aria-label="${esc(acessivel)}">
     <div class="portal-card-corpo">
       <div class="portal-card-topo"><span class="portal-etiqueta">${esc(etiqueta || 'Olimpíada')}</span><span class="portal-marca" aria-hidden="true">${marca}</span></div>
       <h2>${esc(titulo)}</h2>
@@ -768,7 +769,7 @@ function cartaoPortal({ item, titulo, etiqueta, cor, marca, descricao, rotulo, i
     <div class="portal-card-info${convite ? ' portal-convite' : ''}">
       <strong>${esc(rotulo)}</strong>${informacao ? '<div>' + informacao + '</div>' : ''}
     </div>
-    <div class="portal-card-rodape"><span>${esc(status)}</span><span class="portal-acao">Ver ficha completa <span aria-hidden="true">↗</span></span></div>
+    <div class="portal-card-rodape"><span>${esc(status)}</span><span class="portal-acao">${esc(acao)} <span aria-hidden="true">↗</span></span></div>
   </article>`;
 }
 
@@ -1199,52 +1200,13 @@ function renderVagas(lista) {
   document.getElementById('statsVagasTexto').innerHTML =
     `<strong>${lista.length}</strong> universidade${lista.length!==1?'s':''} com vagas olímpicas`;
 
-  grid.innerHTML = lista.map(v => {
-    const status  = v._status;
-    const urgente = status === 'urgente';
-    const gi      = v._idx;
-    const statusHtml = status ? `<span class="status-badge ${status}"><span class="dot"></span>${statusLabel(status)}</span>` : '';
+  grid.innerHTML = lista.map(v => cartaoPortal({
+    item: v, titulo: v.universidade, etiqueta: v.sigla || 'Vagas olímpicas', cor: 'var(--cor-secao)', marca: '◇',
+    rotulo: 'Período de inscrição',
+    informacao: datasCartao(v._inscricao.dIni, v._inscricao.dFim) || 'Datas ainda não divulgadas',
+    status: statusCartao(v._status), acao: 'Saiba mais'
+  })).join('');
 
-    let diasHtml = '';
-    if ((status === 'urgente' || status === 'aberta') && v.termino) {
-      const d = v._diasRestantes;
-      if (d !== null && d >= 0 && d <= 30) {
-        const critico = d <= 7;
-        diasHtml = `<span class="dias-pill${critico?' critico':''}"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>${d === 0 ? 'Último dia!' : `${d}d`}</span>`;
-      }
-    }
-
-    let datesHtml = '';
-    if (v.inicio || v.termino) {
-      datesHtml = `<div class="card-dates">`;
-      if (v.inicio)  datesHtml += `<div class="date-line"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Início: <strong>${esc(v.inicio)}</strong></div>`;
-      if (v.termino) datesHtml += `<div class="date-line${urgente?' destaque':''}"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Término: <strong>${esc(v.termino)}</strong>${urgente?' ⚠️':''}</div>`;
-      datesHtml += `</div>`;
-    } else {
-      datesHtml = `<div class="card-dates"><div class="date-line">Datas a confirmar</div></div>`;
-    }
-
-    return `
-    <article class="card" style="--area-color:var(--dourado-vagas)"
-      data-idx="${gi}" role="button" tabindex="0" aria-label="Ver detalhes: ${esc(v.universidade)}">
-      <div class="card-body">
-        <div class="card-top">
-          <h2>${esc(v.universidade)}</h2>
-          ${v.sigla ? `<span class="area-badge sigla-vaga" style="margin-top:2px">🎓 ${esc(v.sigla)}</span>` : ''}
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
-          ${statusHtml}
-          ${diasHtml}
-        </div>
-      </div>
-      <div class="card-footer">
-        ${datesHtml}
-        <div class="ver-mais" style="--area-color:var(--dourado-vagas)">Ver mais
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-      </div>
-    </article>`;
-  }).join('');
 
 }
 
@@ -1257,58 +1219,34 @@ function abrirModalVaga(v) {
   const overlay = document.getElementById('modalOverlay');
   const modal   = document.getElementById('modal');
   const status  = v._status;
-  const urgente = status === 'urgente';
   const corDourada = 'var(--dourado-vagas)';
 
+  modalOlimpiadaAtual = null;
 
   overlay.style.setProperty('--modal-color', corDourada);
   modal.scrollTop = 0;
   modal.style.setProperty('--modal-color', corDourada);
   document.getElementById('modalBadge').className = 'modal-badge sigla-vaga';
-  document.getElementById('modalBadge').textContent  = `🎓 ${v.sigla || 'Vaga Olímpica'}`;
+  document.getElementById('modalBadge').textContent  = v.sigla || 'Vaga Olímpica';
   document.getElementById('modalTitulo').textContent = v.universidade;
 
-  const siteUrl  = normalizarURL(v.site);
-  const editalUrl = normalizarURL(v.edital);
-  const temSite  = isValidURL(siteUrl);
-  const temEdital = isValidURL(editalUrl);
-
-  let body = '';
-
-  if (status) {
-    const cfg = {
-      urgente:    { t: '⚡ Inscrições encerram em breve!', bg: '#fef2f2', c: '#b91c1c' },
-      aberta:     { t: '✅ Inscrições abertas',            bg: '#eef8f1', c: '#1c7a41' },
-      aguardando: { t: '🕐 Inscrições ainda não abertas',  bg: '#fffbeb', c: '#92400e' },
-      encerrada:  { t: '🔒 Aguardando abertura de inscrições', bg: '#f9fafb', c: '#6b7280' },
-    }[status];
-    if (cfg) body += `<div style="background:${cfg.bg};border-radius:8px;padding:10px 14px;font-size:.82rem;font-weight:700;color:${cfg.c}">${cfg.t}</div>`;
-
-    if ((status === 'urgente' || status === 'aberta') && v.termino) {
-      const dias = v._diasRestantes;
-      if (dias !== null && dias >= 0) {
-        const cls = dias <= 7 ? '' : 'aviso';
-        const txt = dias === 0 ? '⏳ Último dia de inscrição!' : `⏳ ${dias} dia${dias!==1?'s':''} restante${dias!==1?'s':''} para o encerramento`;
-        body += `<div class="countdown-box ${cls}">${txt}</div>`;
-      }
-    }
-    if (status === 'aguardando' && v.inicio) {
-      const hoje = hojeSemHora();
-      const dIni = parseDateBR(v.inicio);
-      const diasAte = dIni ? Math.round((dIni - hoje)/86400000) : null;
-      if (diasAte !== null && diasAte >= 0) {
-        body += `<div class="countdown-box aviso">📅 Abre em ${diasAte} dia${diasAte!==1?'s':''}</div>`;
-      }
-    }
-  }
+  const { dIni, dFim } = v._inscricao;
+  const dias = v._diasRestantes;
+  const diasAteAbertura = dIni && status === 'aguardando' ? Math.round((dIni - hojeSemHora()) / 86400000) : null;
+  const aviso = status === 'incerta' ? 'Confira os prazos no edital oficial'
+    : diasAteAbertura > 0 ? 'Abre em ' + diasAteAbertura + (diasAteAbertura === 1 ? ' dia' : ' dias')
+    : (status === 'aberta' || status === 'urgente') && dias !== null && dias >= 0
+      ? (dias === 0 ? 'Último dia de inscrição' : dias + (dias === 1 ? ' dia restante' : ' dias restantes') + ' para o encerramento')
+      : statusCartao(status);
+  let body = aviso ? '<p class="ficha-participacao">' + esc(aviso) + '</p>' : '';
 
   // Colunas C-F: textos mais longos, cada um em seu próprio bloco legível
   // (em vez do .modal-row compacto, pensado para valores curtos).
   const blocos = [
-    { label: '📝 Processo de Seleção',    valor: v.processo,   multi: true },
-    { label: '🏅 Premiações Válidas',      valor: v.premiacoes, multi: true },
-    { label: '📊 Sistema de Pontuação',    valor: v.pontuacao,  multi: true },
-    { label: '⚖️ Critérios de Desempate',  valor: v.desempate,  multi: true },
+    { label: 'Processo de Seleção',    valor: v.processo,   multi: true },
+    { label: 'Premiações Válidas',      valor: v.premiacoes, multi: true },
+    { label: 'Sistema de Pontuação',    valor: v.pontuacao,  multi: true },
+    { label: 'Critérios de Desempate',  valor: v.desempate,  multi: true },
   ].filter(b => b.valor);
   if (blocos.length) {
     body += `<div class="modal-section"><div class="modal-section-title">Critérios do Processo Seletivo</div>`;
@@ -1318,14 +1256,15 @@ function abrirModalVaga(v) {
     body += `</div>`;
   }
 
-  body += `<div class="modal-section"><div class="modal-section-title">Período de Inscrições</div><div class="dates-grid"><div class="date-card"><span class="date-card-label">📅 Início</span><span class="date-card-value">${esc(v.inicio)||'A confirmar'}</span></div><div class="date-card encerramento"><span class="date-card-label">⏰ Encerramento</span><span class="date-card-value${urgente?' urgente':''}">${esc(v.termino)||'A confirmar'}${urgente?' ⚠️':''}</span></div></div></div>`;
+  body += '<section class="modal-section"><h3 class="modal-section-title">Período de inscrição</h3>' +
+    (htmlCamposFicha([
+      ['Abertura', dIni ? formatoDataAgenda.format(dIni) : v.inicio],
+      ['Encerramento', dFim ? formatoDataAgenda.format(dFim) : v.termino]
+    ]) ||
+      '<p class="publico-ajuda">Consulte o cronograma do edital para as datas de inscrição.</p>') + '</section>';
 
-  if (temSite || temEdital) {
-    body += `<div class="modal-section"><div class="modal-section-title">Links Oficiais</div><div class="modal-links">`;
-    if (temSite)   body += `<a class="modal-link-btn site" href="${esc(siteUrl)}" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Site Oficial</a>`;
-    if (temEdital) body += `<a class="modal-link-btn outline" href="${esc(editalUrl)}" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Edital Oficial</a>`;
-    body += `</div></div>`;
-  }
+
+  body += htmlLinksFicha(v);
 
   document.getElementById('modalBody').innerHTML = body;
   abrirPainelLateral();
@@ -1406,26 +1345,14 @@ function renderTrilhas(lista) {
   document.getElementById('statsTrilhasTexto').innerHTML =
     `<strong>${lista.length}</strong> olimpíada${lista.length!==1?'s':''} internacion${lista.length!==1?'ais':'al'}`;
 
-  grid.innerHTML = lista.map(t => {
-    const gi = t._idx;
-    return `
-    <article class="card" style="--area-color:var(--verde-trilhas)"
-      data-idx="${gi}" role="button" tabindex="0" aria-label="Ver trilha: ${esc(t.nome)}">
-      <div class="card-body">
-        <div class="card-top">
-          <h2>${esc(t.nome)}</h2>
-          <span class="area-badge sigla-vaga" style="margin-top:2px">🏆 ${esc(t.id)}</span>
-        </div>
-        ${t.descricao ? `<p style="font-size:.82rem;color:var(--text-soft);line-height:1.5;margin-top:6px">${esc(t.descricao)}</p>` : ''}
-      </div>
-      <div class="card-footer">
-        ${t.vagasEquipe ? `<span class="trilha-vagas-badge">🇧🇷 ${esc(t.vagasEquipe)} vaga${t.vagasEquipe==='1'?'':'s'} na equipe</span>` : '<span></span>'}
-        <div class="ver-mais" style="--area-color:var(--verde-trilhas)">Ver trilha
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-      </div>
-    </article>`;
-  }).join('');
+  grid.innerHTML = lista.map(t => cartaoPortal({
+    item: t, titulo: t.nome, etiqueta: t.area || t.id || 'Trilha internacional',
+    cor: 'var(--cor-secao)', marca: '↗', descricao: t.descricao,
+    rotulo: t.vagasEquipe ? 'Equipe Brasil' : 'Percurso internacional',
+    informacao: t.vagasEquipe ? esc(t.vagasEquipe) + (t.vagasEquipe === '1' ? ' vaga na equipe' : ' vagas na equipe') : '',
+    acao: 'Ver trilha', acessivel: 'Ver trilha: ' + t.nome
+  })).join('');
+
 
 }
 
@@ -1437,20 +1364,17 @@ function renderTrilhas(lista) {
 function abrirModalTrilha(t) {
   const overlay = document.getElementById('modalOverlay');
   const modal   = document.getElementById('modal');
-  const corVerde = 'var(--verde-trilhas)';
+  const corTrilha = 'var(--roxo-trilhas)';
+  modalOlimpiadaAtual = null;
 
 
-  overlay.style.setProperty('--modal-color', corVerde);
+  overlay.style.setProperty('--modal-color', corTrilha);
   modal.scrollTop = 0;
-  modal.style.setProperty('--modal-color', corVerde);
+  modal.style.setProperty('--modal-color', corTrilha);
   document.getElementById('modalBadge').className = 'modal-badge sigla-vaga';
-  document.getElementById('modalBadge').textContent  = `🏆 ${t.id}`;
+  document.getElementById('modalBadge').textContent = t.area || t.id;
   document.getElementById('modalTitulo').textContent = t.nome;
 
-  const siteUrl = normalizarURL(t.site);
-  const instaUrl = normalizarURL(t.instagram);
-  const temSite = isValidURL(siteUrl);
-  const temInsta = isValidURL(instaUrl);
   let body = '';
 
   // Timeline de etapas — agrupadas e ordenadas em carregarTrilhas(), aqui só
@@ -1488,12 +1412,7 @@ function abrirModalTrilha(t) {
   if (t.oQueE) body += `<div class="modal-section"><div class="modal-section-title">O que é?</div><div class="modal-detalhe-texto">${parseTextoDetalhe(t.oQueE)}</div></div>`;
   if (t.comoChegarLa) body += `<div class="modal-section"><div class="modal-section-title">Como chegar lá?</div><div class="modal-detalhe-texto">${parseTextoDetalhe(t.comoChegarLa)}</div></div>`;
 
-  if (temSite || temInsta) {
-    body += `<div class="modal-section"><div class="modal-section-title">Links Oficiais</div><div class="modal-links">`;
-    if (temSite)  body += `<a class="modal-link-btn site" href="${esc(siteUrl)}" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Site Oficial</a>`;
-    if (temInsta) body += `<a class="modal-link-btn outline" href="${esc(instaUrl)}" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg>Instagram</a>`;
-    body += `</div></div>`;
-  }
+  body += htmlLinksFicha(t);
 
   document.getElementById('modalBody').innerHTML = body;
   abrirPainelLateral();
@@ -1640,7 +1559,7 @@ const TIPOS_CALENDARIO = {
   outro: { singular: 'Outra data', plural: 'Outras datas', cor: 'var(--dourado-rico)' },
 };
 const CAL_EL = Object.fromEntries(
-  ['Busca', 'Grade', 'GradeWrap', 'MesTitulo', 'MesSalto', 'Hoje', 'Body', 'Stats', 'Prev', 'Next', 'Fontes', 'IrLista'].map(id => [id, document.getElementById('cal' + id)])
+  ['Busca', 'Grade', 'GradeWrap', 'MesTitulo', 'MesSalto', 'Hoje', 'Body', 'Stats', 'Prev', 'Next', 'Fontes', 'IrLista', 'Pdf'].map(id => [id, document.getElementById('cal' + id)])
 );
 let calTipo = 'todos';
 let calAreaAtiva = 'Todas';
@@ -1673,6 +1592,67 @@ function montarAgenda() {
   if (calendarioCarregado) renderCalendario();
 }
 
+function atualizarBotaoPdf() {
+  const { ano, mes } = calMesAtual;
+  const fontesCompletas = Object.values(fontesCalendario).every(Boolean);
+  const temEventos = eventosCalendario.some(item => periodoTocaMes(item._periodo, ano, mes));
+  CAL_EL.Pdf.disabled = !fontesCompletas || !temEventos;
+  document.getElementById('calPdfEscopo').textContent = !fontesCompletas
+    ? 'O PDF fica disponível quando todas as fontes carregarem.'
+    : 'Inclui todos os eventos do mês exibido.';
+}
+
+function imprimirMesCalendario() {
+  if (CAL_EL.Pdf.disabled) return;
+  const { ano, mes } = calMesAtual;
+  const itens = itensNoMes(eventosCalendario, ano, mes);
+  const primeiro = new Date(ano, mes, 1);
+  const impresso = document.getElementById('calImpressao');
+  const mesExtenso = CAL_EL.MesTitulo.textContent;
+  document.getElementById('calImpressaoMes').textContent = mesExtenso;
+  document.getElementById('calImpressaoReferencia').textContent = `MMO-BSB · ${mesExtenso}`;
+  const totais = Object.entries(TIPOS_CALENDARIO).map(([tipo, rotulo]) => {
+    const total = itens.filter(item => item._tipo === tipo).length;
+    const unidade = tipo === 'inscricao'
+      ? (total === 1 ? 'marco de inscrição' : 'marcos de inscrição')
+      : (total === 1 ? rotulo.singular : rotulo.plural).toLowerCase();
+    return total ? `<span style="--tipo-cor:${rotulo.cor}"><b>${total}</b> ${unidade}</span>` : '';
+  });
+  document.getElementById('calImpressaoResumo').innerHTML = totais.join('');
+  document.getElementById('calImpressaoEventos').innerHTML = itens.map(item => {
+    const tipo = TIPOS_CALENDARIO[item._tipo];
+    const { inicio, fim } = item._periodo;
+    // Para um período que entra no mês vindo do mês anterior, destaca a
+    // primeira data dentro do mês e escreve o intervalo oficial completo.
+    const dia = inicio < primeiro ? primeiro : inicio;
+    const periodo = fim && +inicio !== +fim ? formatarPeriodoAgenda(item._periodo) : '';
+    const detalhes = [periodo, item.horario, item.local, item.publico].filter(Boolean).join(' · ');
+    return `<tr style="--tipo-cor:${tipo.cor}">
+      <td class="cal-impressao-data">
+        <b>${String(dia.getDate()).padStart(2, '0')}</b>
+        <span>${MESES_PT[dia.getMonth()]}</span>
+      </td>
+      <td class="cal-impressao-evento">
+        <p class="cal-impressao-etapa">${item._tipo === 'inscricao' ? esc(item.fase) : tipo.singular + (item.fase ? ' · ' + esc(item.fase) : '')}</p>
+        <strong>${esc(item.nome)}</strong>
+        ${detalhes ? `<p class="cal-impressao-detalhes">${esc(detalhes)}</p>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+  const titulo = document.title;
+  document.title = `Guia Olímpico - Agenda do mês - ${mesExtenso}`;
+  impresso.hidden = false;
+  document.body.classList.add('imprimir-calendario');
+  window.addEventListener('afterprint', () => {
+    document.title = titulo;
+    impresso.hidden = true;
+    document.body.classList.remove('imprimir-calendario');
+  }, { once: true });
+  window.print();
+}
+
+CAL_EL.Pdf.addEventListener('click', imprimirMesCalendario);
+
 function renderCalendario() {
   const { Busca, Grade, GradeWrap, MesTitulo, MesSalto, Stats, Body, Fontes, IrLista } = CAL_EL;
   IrLista.disabled = false;
@@ -1703,6 +1683,7 @@ function renderCalendario() {
   MesSalto.value = meses.some(m => chaveMes(m) === chaveMes(calMesAtual)) ? chaveMes(calMesAtual) : '';
   MesSalto.disabled = meses.length === 0;
   const noMes = itensNoMes(filtrados, ano, mes);
+  atualizarBotaoPdf();
   const diaComEventos = new Map();
   const primeiro = (new Date(ano, mes, 1).getDay() + 6) % 7;
   const ultimo = new Date(ano, mes + 1, 0).getDate();
