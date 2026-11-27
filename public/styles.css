@@ -1288,3 +1288,114 @@
   #secaoOlimpiadas .sort-dropdown, #secaoOlimpiadas .filtro-publico .area-dropdown-menu { left: auto; right: 0; }
   #secaoCalendario .filtro-publico { width: 100%; }
 }
+
+/* Experimento de composição da faixa de busca do catálogo. */
+#secaoOlimpiadas .faixa-busca-experimental .controls-inner {
+  gap: 0;
+  align-items: stretch;
+  padding: 8px;
+  border-radius: 16px;
+  box-shadow: var(--shadow-hv);
+  grid-template-columns: minmax(135px, 1.6fr) minmax(110px, .85fr) minmax(128px, 1fr) minmax(143px, 1.1fr);
+  grid-template-areas: "busca ordenacao area publico" "acoes acoes acoes acoes";
+}
+.faixa-busca-experimental .faixa-rotulo {
+  display: block;
+  color: var(--text-soft);
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.faixa-busca-experimental .faixa-valor {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#secaoOlimpiadas .faixa-busca-experimental .btn-label { white-space: normal; }
+#secaoOlimpiadas .faixa-busca-experimental :is(.search-wrap, .sort-btn, .area-dropdown-btn) {
+  min-height: 62px;
+  height: 100%;
+  padding: 9px 11px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+#secaoOlimpiadas .faixa-busca-experimental .search-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-inline-start: 34px;
+}
+.faixa-busca-experimental .search-wrap svg { left: 10px; }
+#secaoOlimpiadas .faixa-busca-experimental #busca {
+  border: 0;
+  min-height: 24px;
+  padding: 0;
+  background: transparent;
+  font-size: .9rem;
+}
+#secaoOlimpiadas .faixa-busca-experimental #busca::placeholder { font-size: inherit; }
+.faixa-busca-experimental :is(#sortWrap, #areaDropdownWrap, .filtro-publico) {
+  border-inline-start: 1px solid var(--border);
+}
+#secaoOlimpiadas .faixa-busca-experimental :is(.search-wrap:focus-within, .sort-btn:hover, .area-dropdown-btn:hover, [aria-expanded="true"], .sort-btn.ativo, .area-dropdown-btn.ativo) {
+  background: var(--verde-bg);
+}
+.faixa-busca-experimental :is(.sort-btn, .area-dropdown-btn) > svg { flex: 0 0 auto; }
+#secaoOlimpiadas .faixa-busca-experimental .filters-fixos {
+  align-items: center;
+  justify-content: flex-end;
+  padding: 7px 4px 1px;
+  border-top: 1px solid var(--border);
+}
+#secaoOlimpiadas .faixa-busca-experimental #chipAbertas {
+  background: var(--verde-escuro);
+  border-color: var(--verde-escuro);
+  color: white;
+}
+#secaoOlimpiadas .faixa-busca-experimental #chipAbertas .dot-pulse { background: currentColor; }
+#secaoOlimpiadas .faixa-busca-experimental #chipAbertas:hover { background: var(--verde); }
+#secaoOlimpiadas .faixa-busca-experimental #chipAbertas.ativo {
+  background: var(--verde-bg);
+  color: var(--verde-escuro);
+  box-shadow: inset 0 0 0 1px var(--verde-escuro);
+}
+#secaoOlimpiadas .faixa-busca-experimental #limparFiltros {
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#secaoOlimpiadas .faixa-busca-experimental #limparFiltros:hover { background: var(--dourado-lt); }
+.faixa-busca-experimental :is(.sort-dropdown, .area-dropdown-menu) {
+  min-width: 100%;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 46px));
+}
+@media (min-width: 1024px) {
+  #secaoOlimpiadas .faixa-busca-experimental .controls-inner {
+    grid-template-columns: minmax(135px, 1.6fr) minmax(110px, .85fr) minmax(128px, 1fr) minmax(143px, 1.1fr) auto;
+    grid-template-areas: "busca ordenacao area publico acoes";
+  }
+  #secaoOlimpiadas .faixa-busca-experimental .filters-fixos {
+    padding: 0 4px 0 10px;
+    border-top: 0;
+    border-inline-start: 1px solid var(--border);
+  }
+}
+@media (max-width: 680px) {
+  #secaoOlimpiadas .faixa-busca-experimental .controls-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "busca ordenacao" "area publico" "acoes acoes";
+  }
+  .faixa-busca-experimental :is(#areaDropdownWrap, .filtro-publico) { border-top: 1px solid var(--border); }
+  .faixa-busca-experimental #areaDropdownWrap { border-inline-start: 0; }
+  .faixa-busca-experimental #areaDropdownMenu { right: auto; }
+  #secaoOlimpiadas .faixa-busca-experimental :is(.sort-btn, .area-dropdown-btn) { padding-inline: 8px; }
+  #secaoOlimpiadas .faixa-busca-experimental #busca { font-size: 1rem; }
+  #secaoOlimpiadas .faixa-busca-experimental #busca::placeholder { font-size: .76rem; }
+}
