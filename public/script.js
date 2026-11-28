@@ -845,8 +845,8 @@ document.querySelector('.header-voltar-inicio').addEventListener('keydown', e =>
 });
 
 /* ===== TROCA DE ABAS ===== */
-const ABAS_ORDEM = ['olimpiadas', 'calendario', 'vagas', 'trilhas'];
-const ABA_TAB_ID = { olimpiadas: 'tabOlimpiadas', calendario: 'tabCalendario', vagas: 'tabVagas', trilhas: 'tabTrilhas' };
+const ABAS_ORDEM = ['olimpiadas', 'calendario', 'vagas', 'trilhas', 'galeria'];
+const ABA_TAB_ID = { olimpiadas: 'tabOlimpiadas', calendario: 'tabCalendario', vagas: 'tabVagas', trilhas: 'tabTrilhas', galeria: 'tabGaleria' };
 
 function trocarAba(aba, registrar = true) {
   seletores.forEach(seletor => seletor.abrir(false));
@@ -872,6 +872,7 @@ function trocarAba(aba, registrar = true) {
   if (aba === 'calendario') carregarCalendario();
   if (aba === 'vagas') carregarVagas();
   if (aba === 'trilhas') carregarTrilhas();
+  if (aba === 'galeria') document.dispatchEvent(new Event('guia:galeria'));
 }
 
 function abrirAbaDaURL() {

@@ -1,6 +1,7 @@
 import { secoes, tiposEvento } from '../public/campos.js';
 import { authenticated, login, logout } from './auth.js';
 import { dataISOValida } from './datas.js';
+import { galeriaAdmin, galeriaPublica } from './galeria.js';
 
 const eventosPublicos = `SELECT e.id, e.olimpiadaId, e.tipo, o.nome, o.area, e.fase,
   COALESCE(NULLIF(e.publico, ''), o.publico) AS publico, e.data, e.dataInicio, e.dataFim,
@@ -125,6 +126,9 @@ async function admin(request, env, path, origin) {
   }
   if (!(await authenticated(request, env))) return fail('Entre no painel para continuar.', 401);
   if (path === 'sair' && method === 'POST') return json({ ok: true }, 200, { 'Set-Cookie': await logout(request, env) });
+  if (path.startsWith('galeria/')) {
+    return await galeriaAdmin(DB, request, path.slice('galeria/'.length), { json, fail, readBody });
+  }
 
   const match = path.match(/^([a-z]+)(?:\/([1-9]\d*))?$/);
   if (!match || !Object.hasOwn(secoes, match[1])) return fail('Rota inexistente.', 404);
@@ -171,6 +175,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname.startsWith('/api/public/galeria/')) {
+        return await galeriaPublica(env.DB, request, url, url.pathname.slice('/api/public/galeria/'.length), { json, fail, readBody });
+      }
       if (url.pathname.startsWith('/api/public/') && request.method === 'GET') {
         return await readPublic(env.DB, url.pathname.slice('/api/public/'.length));
       }

@@ -8,6 +8,7 @@
   <link rel="icon" href="/imagens/logo-painel.webp">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/admin.css">
+  <link rel="stylesheet" href="/admin-galeria.css">
 </head>
 <body>
   <header class="topo">
@@ -26,7 +27,7 @@
     </form>
     <div id="painel" hidden>
       <nav id="abas" aria-label="Seções administrativas"></nav>
-      <section aria-labelledby="secao">
+      <section id="secaoEditorial" aria-labelledby="secao">
         <div class="secao-topo">
           <h2 id="secao" tabindex="-1"></h2>
           <button id="novo" type="button" class="primario"></button>
@@ -36,6 +37,41 @@
           <input id="termo" type="search" autocomplete="off">
         </form>
         <ul id="registros" class="registros"></ul>
+      </section>
+      <section id="adminGaleria" aria-labelledby="adminGaleriaTitulo" hidden>
+        <div class="secao-topo"><h2 id="adminGaleriaTitulo" tabindex="-1">Galeria de Honra</h2></div>
+        <div class="admin-galeria-filtros">
+          <div>
+            <label>Olimpíada <select id="adminGalOlimpiada"></select></label>
+            <div class="admin-galeria-acoes">
+              <button type="button" id="adminGalNovaOlimpiada">Cadastrar Olimpíada</button>
+              <button type="button" id="adminGalEditarOlimpiada">Editar Olimpíada</button>
+            </div>
+          </div>
+          <div>
+            <label>Ano da edição <select id="adminGalEdicao"></select></label>
+            <div class="admin-galeria-acoes">
+              <button type="button" id="adminGalNovaEdicao">Cadastrar edição</button>
+              <button type="button" id="adminGalEditarEdicao">Editar edição</button>
+            </div>
+          </div>
+        </div>
+        <p id="adminGalStatus" role="status"></p>
+        <div id="adminGalPremiacoes" hidden>
+          <div class="secao-topo admin-galeria-cabecalho">
+            <h3>Premiadas</h3>
+            <div class="admin-galeria-acoes">
+              <button type="button" id="adminGalImportar">Importar CSV</button>
+              <button type="button" id="adminGalNovaPremiacao" class="primario">Cadastrar premiada</button>
+            </div>
+          </div>
+          <p>Revise os rascunhos e marque os registros que deseja publicar.</p>
+          <div class="admin-galeria-acoes">
+            <button type="button" id="adminGalSelecionar">Selecionar rascunhos</button>
+            <button type="button" id="adminGalPublicar">Revisar publicação</button>
+          </div>
+          <ul id="adminGalLista" class="registros admin-galeria-lista"></ul>
+        </div>
       </section>
     </div>
     <dialog id="dialogo" aria-labelledby="editor-titulo">
@@ -50,6 +86,51 @@
           <button class="primario">Salvar</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="adminGalEditor" aria-labelledby="adminGalEditorTitulo">
+      <form id="adminGalForm" class="editor">
+        <h2 id="adminGalEditorTitulo"></h2>
+        <p id="adminGalContexto"></p>
+        <p id="adminGalErro" role="alert" hidden></p>
+        <div id="adminGalCampos" class="campos"></div>
+        <div id="adminGalExclusao" class="admin-galeria-acoes" hidden>
+          <p>A exclusão deste registro é definitiva.</p>
+          <button type="button" id="adminGalConfirmarExclusao" class="perigo">Confirmar exclusão</button>
+        </div>
+        <div class="editor-acoes">
+          <button type="button" id="adminGalExcluir" class="perigo">Excluir</button>
+          <button type="button" id="adminGalCancelar">Cancelar</button>
+          <button class="primario">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="adminGalImportacao" aria-labelledby="adminGalImportacaoTitulo">
+      <form id="adminGalCsvForm" class="editor">
+        <h2 id="adminGalImportacaoTitulo">Importar premiadas por CSV</h2>
+        <p id="adminGalCsvContexto"></p>
+        <p><a href="/modelo-galeria.csv" download>Baixar modelo CSV</a></p>
+        <p>Preencha <strong>nome</strong>, <strong>premiacao</strong> e <strong>complemento</strong> (opcional). Use ouro, prata, bronze ou menção honrosa. Salve em CSV UTF-8 com vírgula ou ponto e vírgula, até 300 registros por arquivo.</p>
+        <label>Arquivo CSV <input name="arquivo" type="file" accept=".csv,text/csv" required></label>
+        <p id="adminGalCsvStatus" role="status"></p>
+        <ol id="adminGalCsvLinhas" class="admin-galeria-previa" hidden></ol>
+        <div class="editor-acoes">
+          <button type="button" id="adminGalFecharCsv">Fechar</button>
+          <button type="submit" id="adminGalPrever">Gerar prévia</button>
+          <button type="button" id="adminGalConfirmarCsv" class="primario" hidden>Importar válidos como rascunho</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="adminGalPublicacao" aria-labelledby="adminGalPublicacaoTitulo">
+      <div class="editor">
+        <h2 id="adminGalPublicacaoTitulo">Publicar registros selecionados</h2>
+        <p id="adminGalPublicacaoContexto"></p>
+        <ul id="adminGalPublicacaoLista" class="admin-galeria-previa"></ul>
+        <p id="adminGalPublicacaoStatus" role="status"></p>
+        <div class="editor-acoes">
+          <button type="button" id="adminGalCancelarPublicacao">Cancelar</button>
+          <button type="button" id="adminGalConfirmarPublicacao" class="primario">Confirmar publicação</button>
+        </div>
+      </div>
     </dialog>
   </main>
   <script type="module" src="/admin.js"></script>

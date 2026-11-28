@@ -13,7 +13,7 @@ Referência para alterações futuras no site público do Movimento Meninas Olí
 - Fraunces em títulos e Inter em texto, navegação e controles. As alternativas são Georgia e fontes de sistema, respectivamente.
 - Verde-floresta (`--verde-escuro` `#103626`) no cabeçalho e na hierarquia principal. Verde institucional (`--verde` `#21583e`) nos controles e referências editoriais, e dourado (`--dourado` `#a67829`) como acento. Preservar a marca institucional do movimento.
 - Fundo marfim (`--bg` `#f5f4ee`), superfícies brancas (`--surface` `#ffffff`) e borda suave (`--border` `#d9ded4`). Reutilizar os raios, espaçamentos e sombras do CSS público.
-- Preservar Início e as quatro seções públicas, a sequência das abas e as rotas com fragmentos. As cores distinguem áreas, acompanhadas de rótulos textuais.
+- Preservar Início, as cinco seções públicas, a sequência das abas e as rotas com fragmentos. As cores distinguem áreas, acompanhadas de rótulos textuais.
 
 | Área | Cor do catálogo |
 | --- | --- |
@@ -27,6 +27,12 @@ Referência para alterações futuras no site público do Movimento Meninas Olí
 | História, Geografia e Humanas | `#8b572e` |
 | Linguística, Português e Linguagens | `#8d397d` |
 | Ciências e área sem cor própria | `#08796b` |
+
+## Galeria de Honra
+
+- Rosa queimado (`#883c57`) para a aba e os acentos editoriais, rosa claro (`#f5e8ed`) para a abertura e verde institucional para a tipografia principal. A medalha em traço fino e os arcos complementam a abertura sem competir com a leitura.
+- A consulta por edição usa a faixa de seletores do portal. **Buscar por nome** tem seu próprio modo, acessível pelo mesmo conjunto de controles.
+- As premiações formam grupos de peso visual igual. Os nomes são o elemento principal de cada linha, seguidos da modalidade ou do nível quando houver. A consulta usa duas colunas de grupos no desktop e uma no celular. Uma categoria única com muitos nomes pode usar duas colunas de nomes no desktop. A busca nominal mantém a competição, o ano e a premiação junto ao nome.
 
 ## Cards do catálogo
 

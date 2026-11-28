@@ -1,0 +1,99 @@
+:root { --rosa-galeria: #883c57; --rosa-galeria-claro: #f5e8ed; }
+#tabGaleria { --cor-secao: var(--rosa-galeria); }
+.page-nav-inner { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.inicio-galeria {
+  width: 100%; margin-top: 18px; padding: 17px 21px; display: flex; flex-wrap: wrap; gap: 10px 24px;
+  align-items: center; justify-content: space-between; text-align: left; color: var(--text);
+  background: var(--rosa-galeria-claro); border: 1px solid #e7cbd7; border-radius: var(--r-md);
+  font: inherit; cursor: pointer;
+}
+.inicio-galeria:hover { border-color: var(--rosa-galeria); }
+.inicio-galeria strong { display: block; margin-bottom: 3px; font: 650 1.3rem var(--font-display); }
+.inicio-galeria span { font-size: .86rem; }
+.inicio-galeria-acao { color: var(--rosa-galeria); font-weight: 750; }
+
+.galeria-pagina { padding-top: clamp(20px, 3vw, 38px); }
+.galeria-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: clamp(25px, 4.3vw, 54px); background: var(--rosa-galeria-claro); border-radius: var(--r-lg);
+}
+.galeria-abertura { position: relative; z-index: 1; max-width: 72%; }
+.galeria-hero h1 {
+  color: var(--verde-escuro); font: 650 clamp(2rem, 4.65vw, 3.9rem)/1.03 var(--font-display);
+  letter-spacing: -.035em;
+}
+.galeria-hero h1 em { color: var(--rosa-galeria); font-weight: 600; }
+.galeria-hero p { max-width: 51ch; margin-top: 16px; color: var(--text-soft); font-size: clamp(.9rem, 1.6vw, 1.05rem); }
+.galeria-ilustracao { position: absolute; right: -1%; top: 0; height: 100%; width: min(34%, 360px); overflow: visible; }
+.galeria-modos { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-block: 12px; }
+.galeria-modos button {
+  min-height: 44px; padding: 6px 9px; border: 0; border-bottom: 2px solid transparent; background: transparent;
+  color: var(--text); cursor: pointer; font: 650 .94rem var(--font-body);
+}
+.galeria-modos button[aria-pressed=true] { color: var(--rosa-galeria); border-color: currentColor; }
+.galeria-modos button:hover { color: var(--rosa-galeria); }
+
+#secaoGaleria .controls-inner {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
+  padding: 8px; border-radius: 16px; box-shadow: var(--shadow-hv);
+}
+#secaoGaleria .area-dropdown-wrap { min-width: 0; }
+#secaoGaleria .area-dropdown-wrap + .area-dropdown-wrap { border-inline-start: 1px solid var(--border); }
+#secaoGaleria .area-dropdown-btn {
+  border: 0; border-radius: 8px; min-height: 62px; padding: 9px 12px;
+  background: transparent; color: var(--text);
+}
+#secaoGaleria .area-dropdown-btn:disabled { opacity: .64; cursor: default; }
+#secaoGaleria .area-dropdown-btn:enabled:is(:hover, [aria-expanded=true]) { background: var(--rosa-galeria-claro); }
+#secaoGaleria .btn-label { white-space: normal; font-size: .9rem; }
+#secaoGaleria .area-dropdown-menu { max-height: min(48vh, 22rem); }
+#galeriaAnoMenu { right: 0; left: auto; }
+#secaoGaleria .galeria-form .controls-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+.galeria-campo-nome { display: grid; padding: 5px 10px; border-radius: 8px; }
+.galeria-campo-nome:focus-within { background: var(--rosa-galeria-claro); }
+.galeria-campo-nome input { width: 100%; min-height: 35px; background: transparent; color: var(--text); border: 0; font: inherit; }
+.galeria-buscar.chip { min-height: 44px; background: var(--rosa-galeria); color: white; border-color: var(--rosa-galeria); padding-inline: 15px; }
+.galeria-buscar.chip:hover { color: white; background: #6b2941; }
+.galeria-status { margin: 16px 0 10px; font-size: .87rem; color: var(--text-soft); }
+.galeria-titulo-resultados {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 15px;
+  color: var(--verde-escuro); font: 650 clamp(1.35rem, 3vw, 2.25rem)/1.15 var(--font-display); margin-bottom: 15px;
+}
+.galeria-ano { color: var(--rosa-galeria); border-inline-start: 1px solid var(--border); padding-inline-start: 15px; font-size: .8em; }
+.galeria-grupos { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.galeria-grupo { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px clamp(12px, 2vw, 20px); }
+.galeria-grupo:only-child { grid-column: 1 / -1; }
+.galeria-grupo h3 {
+  display: flex; align-items: center; gap: 9px; padding-bottom: 9px; border-bottom: 1px solid var(--border);
+  font: 650 clamp(1.1rem, 2vw, 1.38rem) var(--font-display);
+}
+.galeria-grupo h3 svg { width: 22px; height: 22px; fill: none; stroke: var(--premio); stroke-width: 1.45; flex-shrink: 0; }
+.premio-ouro { --premio: #8e620b; }
+.premio-prata { --premio: #546367; }
+.premio-bronze { --premio: #915023; }
+.premio-mencao { --premio: var(--rosa-galeria); }
+.galeria-nomes, .galeria-achados { list-style: none; margin: 0; padding: 0; }
+.galeria-nomes li, .galeria-achados li { padding-block: 7px; overflow-wrap: anywhere; font-size: .91rem; }
+.galeria-nomes li + li, .galeria-achados li + li { border-top: 1px solid var(--border); }
+.galeria-complemento, .galeria-contexto { color: var(--text-soft); font-size: .84rem; }
+.galeria-complemento::before { content: ' — '; }
+.galeria-achados { background: var(--surface); border: 1px solid var(--border); padding: 5px 16px; border-radius: var(--r-md); }
+.galeria-contexto { display: block; margin-top: 3px; }
+#galeriaMais { margin-top: 12px; }
+@media (min-width: 700px) {
+  .galeria-grupo:only-child .galeria-nomes-extensa { columns: 2; column-gap: 28px; column-rule: 1px solid var(--border); }
+  .galeria-nomes-extensa li { break-inside: avoid; }
+}
+@media (max-width: 620px) {
+  .galeria-grupos { grid-template-columns: 1fr; gap: 9px; }
+  .galeria-abertura { max-width: 100%; }
+  .galeria-hero { padding: 22px 17px; }
+  .galeria-hero h1 { font-size: clamp(1.7rem, 6.4vw, 2.5rem); }
+  .galeria-hero p { max-width: 32ch; }
+  .galeria-ilustracao { right: -16%; width: 50%; height: 105%; opacity: .34; }
+  #secaoGaleria .area-dropdown-btn { padding-inline: 8px; }
+  #secaoGaleria .btn-label { font-size: .8rem; }
+}
+@media (max-width: 370px) {
+  .page-nav-inner .page-tab { font-size: .66rem; }
+}

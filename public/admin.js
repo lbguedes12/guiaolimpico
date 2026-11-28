@@ -1,4 +1,5 @@
 import { secoes, tiposEvento } from './campos.js';
+import { configurarGaleria } from './admin-galeria.js';
 
 const $ = id => document.getElementById(id);
 const loginForm = $('login');
@@ -38,6 +39,8 @@ async function api(path, method = 'GET', body) {
 function mostrarLogin() {
   ++leitura;
   if (dialog.open) dialog.close();
+  galeria.fechar();
+  atual = 'olimpiadas';
   $('painel').hidden = true;
   $('sair').hidden = true;
   loginForm.hidden = false;
@@ -97,11 +100,18 @@ async function carregar(section = atual, message = '') {
   const token = ++leitura;
   const changed = section !== atual;
   atual = section;
+  $('secaoEditorial').hidden = section === 'galeria';
+  for (const b of $('abas').children) b.setAttribute('aria-current', String(b.dataset.secao === section));
+  if (section === 'galeria') {
+    aviso('');
+    await galeria.abrir();
+    return;
+  }
+  galeria.fechar();
   const config = secoes[section];
   $('secao').textContent = config.titulo;
   $('novo').textContent = 'Adicionar ' + config.singular.toLowerCase();
   $('novo').disabled = true;
-  for (const b of $('abas').children) b.setAttribute('aria-current', String(b.dataset.secao === section));
   if (changed) $('termo').value = '';
   $('registros').replaceChildren();
   registros = [];
@@ -191,7 +201,8 @@ async function mostrarPainel() {
   await carregar();
 }
 
-for (const [key, { titulo }] of Object.entries(secoes)) {
+const galeria = configurarGaleria(api);
+for (const [key, { titulo }] of Object.entries({ ...secoes, galeria: { titulo: 'Galeria de Honra' } })) {
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.secao = key;

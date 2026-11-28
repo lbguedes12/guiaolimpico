@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..800&amp;family=Inter:wght@400..800&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="galeria.css" />
 </head>
 <body class="modo-entrada">
 
@@ -65,6 +66,10 @@
     <button class="page-tab" id="tabTrilhas" role="tab" aria-label="Trilhas Internacionais" aria-selected="false" tabindex="-1" aria-controls="secaoTrilhas" onclick="trocarAba('trilhas')">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
       <span>Trilhas<span class="tab-complemento"> Internacionais</span></span>
+    </button>
+    <button class="page-tab" id="tabGaleria" role="tab" aria-label="Galeria de Honra" aria-selected="false" tabindex="-1" aria-controls="secaoGaleria" onclick="trocarAba('galeria')">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="15" r="6"/><path d="M9 9 5 2h5l2 4 2-4h5l-4 7m-3 3v6m-3-3h6"/></svg>
+      <span>Galeria<span class="tab-complemento"> de Honra</span></span>
     </button>
   </div>
 </nav>
@@ -134,6 +139,10 @@
       </button>
     </div>
 
+    <button type="button" class="inicio-galeria" onclick="trocarAba('galeria')">
+      <span><strong>Elas fazem história.</strong><span>Conheça as meninas de Brasília que conquistaram medalhas e menções honrosas.</span></span>
+      <span class="inicio-galeria-acao">Visitar a Galeria de Honra <span aria-hidden="true">→</span></span>
+    </button>
     <p class="inicio-footer"><strong>MMO-BSB</strong><br />Levando informações sobre olimpíadas a todas as estudantes</p>
   </div>
 </div>
@@ -369,6 +378,54 @@
   </main>
 </div><!-- /secaoTrilhas -->
 
+<div class="page-section" id="secaoGaleria" role="tabpanel" aria-labelledby="tabGaleria">
+  <main class="main galeria-pagina">
+    <div class="galeria-hero">
+      <div class="galeria-abertura">
+        <h1>Elas fizeram história.<br><em>E continuam inspirando.</em></h1>
+        <p>A Galeria de Honra celebra as meninas do Distrito Federal reconhecidas nas Olimpíadas do conhecimento.</p>
+      </div>
+      <svg class="galeria-ilustracao" viewBox="0 0 320 270" aria-hidden="true" fill="none">
+        <g stroke="#a46d51" stroke-width=".8" opacity=".48"><circle cx="160" cy="144" r="83"/><circle cx="160" cy="144" r="108"/><circle cx="160" cy="144" r="133"/><circle cx="160" cy="144" r="158"/></g>
+        <g stroke="#976322" stroke-width="1.5"><path d="M103 0l48 82m66-82-48 82M125 0l38 79m32-79-38 79"/><circle cx="160" cy="144" r="59" fill="#f4e4e9"/><circle cx="160" cy="144" r="51"/><path d="M143 168q-19-9-20-35m54 35q19-9 20-35m-54 35c2-7-1-13-7-16m-3 9c-7-1-11-4-14-9m11-1c3-6 2-11-2-15m49 32c-2-7 1-13 7-16m3 9c7-1 11-4 14-9m-11-1c-3-6-2-11 2-15"/><path d="m160 121 4 11 12 1-9 7 3 12-10-7-10 7 3-12-9-7 12-1z"/></g>
+      </svg>
+    </div>
+
+    <div class="galeria-modos" role="group" aria-label="Modo de consulta">
+      <button id="galeriaModoEdicao" type="button" aria-pressed="true" aria-controls="galeriaConsultaEdicao">Por edição</button>
+      <button id="galeriaModoNome" type="button" aria-pressed="false" aria-controls="galeriaConsultaNome">Buscar por nome</button>
+    </div>
+    <div class="faixa-busca" id="galeriaConsultaEdicao">
+      <div class="controls-inner">
+        <div class="area-dropdown-wrap">
+          <button class="area-dropdown-btn" id="galeriaOlimpiadaBtn" type="button" aria-expanded="false" aria-controls="galeriaOlimpiadaMenu" disabled>
+            <span class="faixa-valor"><span class="faixa-rotulo">Olimpíada</span><span class="btn-label">Selecionar Olimpíada</span></span>
+            <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="area-dropdown-menu" id="galeriaOlimpiadaMenu"></div>
+        </div>
+        <div class="area-dropdown-wrap">
+          <button class="area-dropdown-btn" id="galeriaAnoBtn" type="button" aria-expanded="false" aria-controls="galeriaAnoMenu" disabled>
+            <span class="faixa-valor"><span class="faixa-rotulo">Ano da edição</span><span class="btn-label">Selecionar ano</span></span>
+            <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="area-dropdown-menu" id="galeriaAnoMenu"></div>
+        </div>
+      </div>
+    </div>
+    <form class="faixa-busca galeria-form" id="galeriaConsultaNome" hidden>
+      <div class="controls-inner">
+        <label class="galeria-campo-nome"><span class="faixa-rotulo">Nome da estudante</span><input type="search" name="nome" placeholder="Digite pelo menos 3 caracteres" minlength="3" maxlength="160" autocomplete="off" required></label>
+        <button class="chip galeria-buscar" type="submit">Buscar</button>
+      </div>
+    </form>
+    <p id="galeriaStatus" class="galeria-status" role="status" tabindex="-1"></p>
+    <button type="button" class="chip" id="galeriaTentar" hidden>Tentar novamente</button>
+    <div id="galeriaResultados"></div>
+    <button type="button" class="chip" id="galeriaMais" hidden>Mostrar mais resultados</button>
+  </main>
+</div>
+
 <!-- MODAL DE RESULTADO -->
 
 
@@ -422,5 +479,6 @@
 </section>
 
 <script src="script.js"></script>
+<script type="module" src="galeria.js"></script>
 </body>
 </html>

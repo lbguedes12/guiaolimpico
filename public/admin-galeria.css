@@ -1,0 +1,28 @@
+#adminGaleria { --galeria-rosa: #883c57; }
+.admin-galeria-filtros {
+  margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+  background: white; border: 1px solid var(--linha); border-left: 4px solid var(--galeria-rosa);
+  padding: 16px; border-radius: 12px;
+}
+.admin-galeria-acoes { display: flex; flex-wrap: wrap; gap: 7px; }
+.admin-galeria-filtros .admin-galeria-acoes { margin-top: 8px; }
+.admin-galeria-cabecalho { flex-wrap: wrap; }
+.admin-galeria-cabecalho h3 { margin: 0; font: 650 1.45rem Fraunces, Georgia, serif; }
+#adminGalPremiacoes > p, #adminGalStatus, #adminGalContexto, #adminGalCsvContexto { color: var(--suave); }
+.admin-galeria-lista { margin-top: 12px; }
+.admin-galeria-lista.registros li { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+.admin-galeria-selecao { display: flex; align-items: center; min-width: 35px; min-height: 42px; justify-content: center; }
+.admin-galeria-selecao input { width: 19px; min-height: 19px; accent-color: #883c57; }
+#adminGalErro { color: #9b2929; }
+.admin-galeria-previa { overflow: auto; max-height: 34vh; margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--linha); }
+.admin-galeria-previa li { padding: 8px 6px; overflow-wrap: anywhere; }
+.admin-galeria-previa li + li { border-top: 1px solid var(--linha); }
+.admin-galeria-previa small { display: block; color: var(--suave); }
+.admin-galeria-previa [data-estado=invalido] small { color: #9b2929; }
+#adminGalCampos .publicado { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+  .admin-galeria-filtros { grid-template-columns: 1fr; padding: 12px; }
+  .admin-galeria-lista.registros li { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .admin-galeria-lista.registros button { grid-column: auto; grid-row: auto; }
+  .admin-galeria-lista.registros .estado { grid-column: 1; grid-row: 2; }
+}
