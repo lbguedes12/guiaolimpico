@@ -6,6 +6,8 @@ const status = $('galeriaStatus');
 const tentar = $('galeriaTentar');
 const mais = $('galeriaMais');
 const formNome = $('galeriaConsultaNome');
+const instrucaoNome = 'A busca pelo nome consulta todas as edições publicadas.';
+const instrucaoEdicao = () => lista.size ? 'Escolha uma Olimpíada e o ano da edição.' : 'As primeiras premiações aparecerão aqui após a publicação.';
 const lista = new Map();
 let olimpiada, edicao, consulta, pagina;
 let carregado = false;
@@ -74,7 +76,7 @@ async function carregarCatalogo() {
     }
     carregado = true;
     preencher('galeriaOlimpiada', [...lista.values()], olimpiada?.id, 'Selecionar Olimpíada');
-    if (modo === 'edicao' && !olimpiada) status.textContent = lista.size ? 'Escolha uma Olimpíada e o ano da edição.' : 'As primeiras premiações aparecerão aqui após a publicação.';
+    if (modo === 'edicao' && !olimpiada) status.textContent = instrucaoEdicao();
   } catch {
     if (modo === 'edicao') falha(leitura, carregarCatalogo);
   } finally {
@@ -189,12 +191,27 @@ function mudarModo(novo) {
   $('galeriaConsultaEdicao').hidden = !porEdicao;
   formNome.hidden = porEdicao;
   seletores.forEach(s => s.abrir(false));
-  prepararTela(porEdicao ? 'Escolha uma Olimpíada e o ano da edição.' : 'A busca pelo nome consulta todas as edições publicadas.');
+  prepararTela(porEdicao ? instrucaoEdicao() : instrucaoNome);
   if (porEdicao && edicao) carregarEdicao();
   else if (porEdicao && !carregado) carregarCatalogo();
-  else if (porEdicao && !lista.size) status.textContent = 'As primeiras premiações aparecerão aqui após a publicação.';
   else if (!porEdicao) formNome.elements.nome.focus();
 }
+
+$('galeriaLimparEdicao').addEventListener('click', () => {
+  olimpiada = edicao = null;
+  seletores.forEach(s => s.abrir(false));
+  preencher('galeriaOlimpiada', [...lista.values()], null, 'Selecionar Olimpíada');
+  preencher('galeriaAno', [], null, 'Selecionar ano');
+  prepararTela(instrucaoEdicao());
+  if (!carregado) carregarCatalogo();
+});
+
+$('galeriaLimparNome').addEventListener('click', () => {
+  formNome.reset();
+  consulta = pagina = null;
+  prepararTela(instrucaoNome);
+  formNome.elements.nome.focus();
+});
 
 formNome.addEventListener('submit', event => {
   event.preventDefault();
