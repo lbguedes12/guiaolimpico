@@ -80,13 +80,12 @@
 
     /* HEADER */
     /* MODO ENTRADA — a tela de boas-vindas (aba "inicio") funciona como uma
-       landing separada do restante do app: sem cabeçalho, menu de abas ou
-       rodapé, para dar mais respiro visual à chegada. trocarAba() alterna
+       landing separada do restante do app: sem cabeçalho ou menu de abas.
+       trocarAba() alterna
        esta classe no <body>; assim que o usuário escolhe uma seção, tudo
        volta a aparecer normalmente. */
     body.modo-entrada header,
     body.modo-entrada .page-nav,
-    body.modo-entrada footer,
     body.modo-entrada .back-top {
       display: none;
     }
@@ -487,16 +486,28 @@
     .inicio-card-cta svg { width: 15px; height: 15px; color: var(--dourado-rico); transition: transform .18s; }
     .inicio-card:hover .inicio-card-cta svg, .inicio-card:focus-visible .inicio-card-cta svg { transform: translateX(3px); }
 
-    /* ---------- RODAPÉ DA ABA ---------- */
-    .inicio-footer {
-      margin-top: clamp(44px, 6vh, 64px); padding-top: 26px;
-      text-align: center; font-size: .82rem; line-height: 1.7;
-      color: var(--text-soft);
-      border-top: 1px solid var(--border);
+    .rodape-guia { background: var(--verde-escuro); color: #fff; padding: clamp(24px, 4vw, 48px) 0; text-align: left; }
+    .rodape-guia-conteudo {
+      width: min(var(--largura), 100%); margin-inline: auto; padding-inline: var(--gutter);
+      display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 24px 32px;
+      align-items: start;
     }
-    .inicio-footer strong {
-      color: var(--dourado-texto); font-weight: 600;
-      letter-spacing: .04em;
+    .rodape-guia p { margin-top: 12px; color: #e5eee8; }
+    .rodape-guia a { color: inherit; }
+    .rodape-guia a:focus-visible { outline: 2px solid #e5c887; outline-offset: 3px; }
+    .rodape-guia-marca { display: inline-flex; align-items: center; gap: 12px; font: 650 1.55rem/1 var(--font-display); }
+    .rodape-guia-marca img { object-fit: contain; }
+    .rodape-guia-marca em, .rodape-guia .rodape-guia-instagram { color: #e5c887; }
+    .rodape-guia nav ul { list-style: none; padding: 0; }
+    .rodape-guia nav a, .rodape-guia-instagram { display: inline-flex; align-items: center; min-height: 30px; gap: 6px; }
+    .rodape-guia-instagram svg { width: 16px; height: 16px; flex-shrink: 0; }
+    @media (max-width: 760px) {
+      .rodape-guia-conteudo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rodape-guia-instagram { grid-column: 1 / -1; justify-self: start; }
+      .rodape-guia nav a, .rodape-guia-instagram { min-height: 44px; }
+    }
+    @media (max-width: 360px) {
+      .rodape-guia-conteudo { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 560px) {

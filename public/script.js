@@ -879,6 +879,12 @@ function abrirAbaDaURL() {
   trocarAba(location.hash.slice(1) || 'inicio', false);
 }
 window.addEventListener('popstate', abrirAbaDaURL);
+document.querySelector('.rodape-guia').addEventListener('click', evento => {
+  const link = evento.target.closest('a[href^="#"]');
+  if (!link || evento.button || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+  evento.preventDefault();
+  trocarAba(link.hash.slice(1));
+});
 
 document.querySelector('.page-nav')?.addEventListener('keydown', e => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
