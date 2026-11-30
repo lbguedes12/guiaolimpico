@@ -1744,15 +1744,18 @@ function renderFontesCalendario() {
     : '';
 }
 
+function consultaCalendarioAtiva(busca) {
+  return Boolean(busca || calTipo !== 'todos' || calAreaAtiva !== 'Todas' || calPublicoAtivo);
+}
+
 function renderCalendario() {
-  const { Busca, Grade, GradeWrap, MesTitulo, MesSalto, Stats, IrLista, Limpar, AgendaTitulo } = CAL_EL;
+  const { Busca, Grade, GradeWrap, MesTitulo, MesSalto, Stats, IrLista, AgendaTitulo } = CAL_EL;
   const busca = norm(Busca.value);
-  const geral = Boolean(busca || calTipo !== 'todos' || calAreaAtiva !== 'Todas' || calPublicoAtivo);
-  Limpar.disabled = !geral;
+  const consultaAtiva = consultaCalendarioAtiva(busca);
   GradeWrap.hidden = false;
   IrLista.disabled = false;
-  AgendaTitulo.textContent = geral ? 'Resultados da consulta' : 'Agenda';
-  AgendaTitulo.closest('.cal-agenda').classList.toggle('cal-busca-geral', geral);
+  AgendaTitulo.textContent = consultaAtiva ? 'Resultados da consulta' : 'Agenda';
+  AgendaTitulo.closest('.cal-agenda').classList.toggle('cal-busca-geral', consultaAtiva);
   const diaComFoco = Grade.contains(document.activeElement);
   const hoje = hojeSemHora();
   const mesHoje = { ano: hoje.getFullYear(), mes: hoje.getMonth() };
@@ -1803,24 +1806,23 @@ function renderCalendario() {
     }).join('');
   if (diaAtual) Grade.querySelector(`[data-dia="${diaAtual}"]`)?.focus({ preventScroll: true });
 
-  const lista = geral ? eventosCalendario.filter(item =>
+  const lista = consultaAtiva ? noMes.filter(item =>
     (calTipo === 'todos' || item._tipo === calTipo) &&
     (calAreaAtiva === 'Todas' || item.area === calAreaAtiva) &&
     atendeFiltroPublico(item.publico, calPublicoAtivo) &&
     (!busca || item._busca.includes(busca))
-  ).sort((a, b) => a._periodo.inicio - b._periodo.inicio)
+  )
     : calDiaSelecionado ? diaComEventos.get(calDiaSelecionado) || [] : noMes;
-  if (geral) {
-    const quantidade = lista.length
-      ? lista.length + (lista.length === 1 ? ' evento encontrado' : ' eventos encontrados')
-      : 'Nenhum evento confirmado encontrado';
+  if (consultaAtiva) {
+    const quantidade = lista.length + (lista.length === 1 ? ' evento encontrado' : ' eventos encontrados') +
+      ' em ' + MESES_PT_LONGO[mes] + ' ' + ano;
     Stats.textContent = Object.values(fontesCalendario).every(Boolean) ? quantidade : quantidade + ' nas fontes disponíveis';
   } else {
     const rotulo = calDiaSelecionado ? `${calDiaSelecionado} de ${MESES_PT_LONGO[mes]}` : `${MESES_PT_LONGO[mes]} ${ano}`;
     Stats.innerHTML = `<strong>${lista.length}</strong> ${lista.length === 1 ? 'evento' : 'eventos'} em ${rotulo}` +
       (calDiaSelecionado ? ' · <button type="button" class="cal-ver-mes">Ver mês inteiro</button>' : '');
   }
-  renderAgenda(lista, geral, Boolean(calDiaSelecionado));
+  renderAgenda(lista, consultaAtiva, Boolean(calDiaSelecionado));
   renderFontesCalendario();
 }
 
@@ -1872,6 +1874,7 @@ CAL_EL.Busca.addEventListener('input', debounce(() => {
   if (calendarioCarregado) renderCalendario();
 }, 180));
 CAL_EL.Limpar.addEventListener('click', () => {
+  if (!consultaCalendarioAtiva(norm(CAL_EL.Busca.value))) return;
   CAL_EL.Busca.value = '';
   calDiaSelecionado = null;
   definirTipoCalendario('todos');
