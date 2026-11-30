@@ -51,6 +51,7 @@
     html { scrollbar-gutter: stable; }
     @media screen { html { background: var(--bg); } }
     body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; }
+    @media screen { body { min-height: 100dvh; } }
 
     /* FOCO DE TECLADO — anel consistente com a marca, visível só para navegação
        via teclado (não aparece em cliques de mouse), aplicado a todo elemento
@@ -1438,12 +1439,14 @@
 .cal-agenda-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cal-agenda-cabecalho h2 { margin: 0; }
 .cal-pdf.chip {
+  display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px;
   padding-inline: 12px;
   color: white;
   background: var(--verde-acao);
   border-color: var(--verde-acao);
 }
+.cal-pdf.chip svg { display: block; flex-shrink: 0; }
 .cal-pdf.chip:hover { color: white; background: var(--verde); }
 .cal-pdf.chip:disabled { opacity: .55; cursor: default; }
 .cal-pdf-escopo { margin: 6px 0 10px; color: var(--text-soft); font-size: .76rem; }

@@ -605,7 +605,6 @@ function urlFicha(valor) {
 const LINKS_FICHA = [
   ['site', 'Site oficial', '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>'],
   ['instagram', 'Instagram', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>'],
-  ['edital', 'Edital', '<path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9zM13 3v6h6M9 13h6M9 17h6"/>'],
   ['informacoesUrl', 'Mais informações', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>'],
   ['edital', 'Edital oficial', '<path d="M6 3h9l3 3v15H6zM9 10h6M9 14h6"/>'],
   ['regulamento', 'Regulamento', '<path d="M6 3h9l3 3v15H6zM9 10h6M9 14h6"/>']
@@ -622,7 +621,7 @@ function htmlLinksFicha(item) {
     return url ? `<a class="ficha-acao" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${rotulo} (abre em nova aba)">${iconeLinkFicha(icone)}${rotulo}</a>` : '';
   });
   if (item.detalhes && !urlFicha(item.detalhes)) {
-    links.push(`<button type="button" class="ficha-acao modal-detalhes-btn" onclick="mostrarDetalheOlimpiada()">${iconeLinkFicha(LINKS_FICHA[3][2])}Ver detalhes</button>`);
+    links.push(`<button type="button" class="ficha-acao modal-detalhes-btn" onclick="mostrarDetalheOlimpiada()">${iconeLinkFicha(LINKS_FICHA.find(([campo]) => campo === 'informacoesUrl')[2])}Ver detalhes</button>`);
   }
   const acoes = links.join('');
   return acoes ? `<div class="ficha-acoes">${acoes}</div>` : '';
@@ -1271,7 +1270,10 @@ function abrirModalVaga(v) {
       '<p class="publico-ajuda">Consulte o cronograma do edital para as datas de inscrição.</p>') + '</section>';
 
 
-  body += htmlLinksFicha(v);
+  const edital = urlFicha(v.edital);
+  const site = urlFicha(v.site);
+  const mesmoLink = edital && site && new URL(edital).href === new URL(site).href;
+  body += htmlLinksFicha(mesmoLink ? { ...v, site: '' } : v);
 
   document.getElementById('modalBody').innerHTML = body;
   abrirPainelLateral();
@@ -1353,7 +1355,7 @@ function renderTrilhas(lista) {
     `<strong>${lista.length}</strong> olimpíada${lista.length!==1?'s':''} internacion${lista.length!==1?'ais':'al'}`;
 
   grid.innerHTML = lista.map(t => cartaoPortal({
-    item: t, titulo: t.nome, etiqueta: t.area || t.id || 'Trilha internacional',
+    item: t, titulo: t.nome, etiqueta: t.id || 'Trilha internacional',
     cor: 'var(--cor-secao)', marca: '↗', descricao: t.descricao,
     rotulo: t.vagasEquipe ? 'Equipe Brasil' : 'Percurso internacional',
     informacao: t.vagasEquipe ? esc(t.vagasEquipe) + (t.vagasEquipe === '1' ? ' vaga na equipe' : ' vagas na equipe') : '',
@@ -1379,7 +1381,7 @@ function abrirModalTrilha(t) {
   modal.scrollTop = 0;
   modal.style.setProperty('--modal-color', corTrilha);
   document.getElementById('modalBadge').className = 'modal-badge sigla-vaga';
-  document.getElementById('modalBadge').textContent = t.area || t.id;
+  document.getElementById('modalBadge').textContent = t.id || 'Trilha internacional';
   document.getElementById('modalTitulo').textContent = t.nome;
 
   let body = '';

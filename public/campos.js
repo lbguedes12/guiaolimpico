@@ -29,17 +29,19 @@ export const secoes = {
       ['processo', 'Processo de seleção'], ['premiacoes', 'Premiações válidas', 'textarea'],
       ['pontuacao', 'Sistema de pontuação', 'textarea'], ['desempate', 'Critérios de desempate', 'textarea'],
       ['inicio', 'Abertura das inscrições', 'date'], ['termino', 'Encerramento das inscrições', 'date'],
-      ['site', 'Site da instituição', 'url'], ['edital', 'Edital oficial', 'url']
+      ['site', 'Site da instituição', 'url'], ['edital', 'Edital oficial', 'url'],
+      ['ordem', 'Ordem no catálogo', 'number']
     ]
   },
   trilhas: {
     titulo: 'Trilhas Internacionais', singular: 'Trilha', nome: 'nome',
     campos: [
-      ['codigo', 'Código da trilha', 'text', true], ['nome', 'Nome', 'text', true],
+      ['codigo', 'Código da trilha (sigla oficial)', 'text', true], ['nome', 'Nome', 'text', true],
       ['area', 'Área do conhecimento', 'text', true], ['vagasEquipe', 'Vagas na equipe', 'number'],
       ['descricao', 'Descrição', 'textarea'], ['oQueE', 'O que é', 'textarea'],
       ['comoChegarLa', 'Como chegar lá', 'textarea'],
-      ['site', 'Site oficial', 'url'], ['instagram', 'Instagram', 'url']
+      ['site', 'Site oficial', 'url'], ['instagram', 'Instagram', 'url'],
+      ['ordem', 'Ordem no catálogo', 'number']
     ]
   },
   etapas: {

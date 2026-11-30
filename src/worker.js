@@ -10,13 +10,15 @@ const eventosPublicos = `SELECT e.id, e.olimpiadaId, e.tipo, o.nome, o.area, e.f
   FROM eventos e JOIN olimpiadas o ON o.id = e.olimpiadaId
   WHERE e.publicado = 1 AND o.publicado = 1`;
 
+const ordemEditorial = 'ordem IS NULL, ordem, id';
+
 const reads = {
   olimpiadas: 'SELECT id, nome, area, publico, inscricao, obs, inicio, termino, site, instagram, detalhes, organizacao, regulamento FROM olimpiadas WHERE publicado = 1 ORDER BY ordem, id',
   eventos: eventosPublicos + ' ORDER BY e.id',
   provas: eventosPublicos + " AND e.tipo = 'prova' ORDER BY e.id",
   resultados: eventosPublicos + " AND e.tipo = 'resultado' ORDER BY e.id",
-  vagas: 'SELECT id, universidade, sigla, processo, premiacoes, pontuacao, desempate, inicio, termino, site, edital FROM vagas WHERE publicado = 1 ORDER BY id',
-  trilhas: 'SELECT codigo AS id, nome, area, vagasEquipe, descricao, oQueE, comoChegarLa, site, instagram FROM trilhas WHERE publicado = 1 ORDER BY id',
+  vagas: 'SELECT id, universidade, sigla, processo, premiacoes, pontuacao, desempate, inicio, termino, site, edital FROM vagas WHERE publicado = 1 ORDER BY ' + ordemEditorial,
+  trilhas: 'SELECT codigo AS id, nome, area, vagasEquipe, descricao, oQueE, comoChegarLa, site, instagram FROM trilhas WHERE publicado = 1 ORDER BY ' + ordemEditorial,
   etapas: 'SELECT t.codigo AS trilhaId, e.ordem, e.tipo, e.nome, e.observacao FROM etapas e JOIN trilhas t ON t.id = e.trilhaId WHERE e.publicado = 1 AND t.publicado = 1 ORDER BY e.trilhaId, e.ordem'
 };
 
@@ -34,7 +36,7 @@ function publicDate(value) {
   return value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1');
 }
 
-function validate(section, body) {
+function validate(section, body, table, currentId) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Dados inválidos.');
   const data = {};
   for (const [name, label, type, required] of section.campos) {
@@ -43,6 +45,10 @@ function validate(section, body) {
     const empty = value === '' || value === null || value === undefined;
     if (required && empty && (name !== 'universidade' || body.publicado)) throw new Error('Preencha ' + label + '.');
 
+    if (name === 'ordem' && (table === 'vagas' || table === 'trilhas') && empty) {
+      if (currentId === null || Object.hasOwn(body, name)) data[name] = null;
+      continue;
+    }
     if (type === 'number' || type === 'trilhas' || type === 'olimpiadas') {
       const min = required ? 1 : 0;
       const number = empty ? (name === 'ordem' ? 0 : null) : Number(value);
@@ -137,7 +143,7 @@ async function admin(request, env, path, origin) {
   if (id !== null && !Number.isSafeInteger(id)) return fail('Registro inválido.');
 
   if (method === 'GET' && id === null) {
-    const order = table === 'olimpiadas' ? 'ordem, id' : table === 'etapas' ? 'trilhaId, ordem' : 'id';
+    const order = table === 'olimpiadas' ? 'ordem, id' : table === 'etapas' ? 'trilhaId, ordem' : ['vagas', 'trilhas'].includes(table) ? ordemEditorial : 'id';
     const { results } = await DB.prepare('SELECT * FROM ' + table + ' ORDER BY ' + order).all();
     return json(results);
   }
@@ -149,7 +155,7 @@ async function admin(request, env, path, origin) {
     }
     if (method === 'POST' && id === null || method === 'PUT' && id !== null) {
       let record;
-      try { record = validate(secoes[table], await readBody(request)); }
+      try { record = validate(secoes[table], await readBody(request), table, id); }
       catch (error) { return fail(error.message); }
       const fields = Object.keys(record);
       const values = Object.values(record);

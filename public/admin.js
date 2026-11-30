@@ -150,6 +150,7 @@ function campo([name, label, kind = 'text', required = false], value) {
     if (kind === 'number') input.min = required ? '1' : '0';
     else input.maxLength = 800;
   }
+  if (name === 'ordem' && ['vagas', 'trilhas'].includes(atual)) input.placeholder = 'Em branco: ao fim da lista';
   if (name === 'data') input.placeholder = 'Mantenha vazio para datas ainda não definidas';
   input.value = value ?? '';
   group.append(input);
