@@ -1,4 +1,4 @@
-# Novo MMO Brasília
+# Guia Olímpico
 
 Site público do Movimento Meninas Olímpicas Brasília e painel editorial em `/admin/`. O frontend público conserva o HTML, o CSS e os fluxos do MMO. O Worker oferece a API pública e a administração na mesma origem. O D1 guarda olimpíadas, inscrições no próprio cadastro da olimpíada, provas, resultados, vagas, trilhas e etapas.
 
@@ -42,21 +42,10 @@ npm.cmd test
 
 A segunda verificação testa primeiro a migração sobre uma base legada em memória e depois usa um Worker local na porta 8787. Ela cria registros descartáveis, verifica os fluxos editoriais e da Galeria e os remove ao final. Use `MMO_TEST_ORIGIN` para outra porta em `127.0.0.1` e `MMO_TEST_PASSWORD` para uma senha de teste diferente do arquivo `.dev.vars`.
 
-## Demonstração independente na Cloudflare
+## Publicação na Cloudflare
 
-Use uma conta com **Workers Free** e capacidade disponível para um D1 próprio. Confira a conta antes de criar recursos. Os nomes abaixo identificam somente a demonstração do Novo MMO. Os assets publicados vêm de `public/`.
+O Worker e o D1 se chamam `guiaolimpico`. A configuração oficial está em `wrangler.jsonc`, com o binding `DB` e os assets de `public/`. O endereço técnico é <https://guiaolimpico.lbguedes12.workers.dev/>.
 
-1. Autentique com `npx.cmd wrangler login`, confira a conta com `npx.cmd wrangler whoami` e habilite o subdomínio `workers.dev` na conta caso ainda não exista.
-2. Crie o D1 com `npx.cmd wrangler d1 create novo-mmo-brasilia-demo`. Copie `wrangler.demo.example.jsonc` para `wrangler.demo.local.jsonc` na raiz e coloque o UUID retornado no campo `database_id`. O arquivo local é ignorado pelo Git.
-3. Aplique as migrações e prepare a carga inicial a partir dos CSVs conferidos.
+Antes de publicar, confira a conta com `npx.cmd wrangler whoami` e valide o destino no arquivo versionado. Mantenha `ADMIN_PASSWORD` nos segredos do Worker. Para publicar, execute `npx.cmd wrangler deploy`.
 
-```powershell
-npx.cmd wrangler d1 migrations apply novo-mmo-brasilia-demo --remote --config wrangler.demo.local.jsonc
-node scripts/importar.mjs .wrangler/backend-fontes --sql .wrangler/carga-demo.sql
-npx.cmd wrangler d1 execute novo-mmo-brasilia-demo --remote --config wrangler.demo.local.jsonc --file .wrangler/carga-demo.sql
-```
-
-4. Antes de publicar o Worker, crie um segredo administrativo exclusivo da demonstração, aleatório e com pelo menos 16 caracteres. Cole-o no prompt interativo de `npx.cmd wrangler secret put ADMIN_PASSWORD --config wrangler.demo.local.jsonc`. O Wrangler pode pedir confirmação para criar o Worker se ele ainda não existir. Compartilhe a senha com os administradores por um canal privado. A rotação do segredo invalida as sessões anteriores.
-5. Publique com `npx.cmd wrangler deploy --config wrangler.demo.local.jsonc`. Abra o endereço `workers.dev` retornado e use `/admin/` para o painel. Confira a API pública, o bloqueio de acesso sem sessão e a persistência de um registro descartável na demonstração.
-
-O plano gratuito oferece 100 mil requisições diárias ao Worker e 10 ms de CPU por invocação. O D1 Free oferece até 10 bancos, com 500 MB por banco, 5 GB por conta, 5 milhões de linhas lidas e 100 mil escritas por dia. Consulte os limites vigentes antes de repetir o provisionamento. [Limites do Workers](https://developers.cloudflare.com/workers/platform/limits/), [limites do D1](https://developers.cloudflare.com/d1/platform/limits/), [cotas do D1](https://developers.cloudflare.com/d1/platform/pricing/)
+O D1 já foi inicializado por importação com o histórico de migrações. Confira o estado com `npx.cmd wrangler d1 migrations list DB --remote`. Guarde exportações do D1 e credenciais em armazenamento privado fora do Git.

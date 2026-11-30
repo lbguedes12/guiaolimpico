@@ -1,15 +1,21 @@
 {
-  "name": "novo-mmo-brasilia",
+  "name": "guiaolimpico",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-25",
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": [
+      "/api/*"
+    ]
   },
-  "d1_databases": [{
-    "binding": "DB",
-    "database_name": "mmo-brasilia",
-    "database_id": "00000000-0000-0000-0000-000000000000"
-  }]
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "guiaolimpico",
+      "database_id": "c0a3a987-ff99-4ce8-8d1d-b174a33198c5"
+    }
+  ]
 }

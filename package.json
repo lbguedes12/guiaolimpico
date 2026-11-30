@@ -1,10 +1,10 @@
 {
-  "name": "novo-mmo-brasilia",
+  "name": "guiaolimpico",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --local",
-    "db:local": "wrangler d1 migrations apply mmo-brasilia --local",
+    "db:local": "wrangler d1 migrations apply DB --local",
     "seed:local": "node scripts/importar.mjs",
     "check": "node --check src/worker.js && node --check src/auth.js && node --check public/script.js && node --check public/admin.js && node --check scripts/importar.mjs && node --check src/galeria.js && node --check src/galeria-csv.js && node --check public/galeria.js && node --check public/admin-galeria.js && node --check scripts/verificar-galeria.mjs",
     "test": "node --test tests/migracao.test.js && node scripts/verificar-local.mjs && node scripts/verificar-galeria.mjs"
