@@ -1,5 +1,5 @@
 :root { --rosa-galeria: #883c57; --rosa-galeria-claro: #f5e8ed; }
-#tabGaleria { --cor-secao: var(--rosa-galeria); }
+:is(#tabGaleria, #secaoGaleria) { --cor-secao: var(--rosa-galeria); }
 .page-nav-inner { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .inicio-card-galeria .inicio-card-icon { color: var(--rosa-galeria); background: var(--rosa-galeria-claro); }
 .inicio-card-galeria .inicio-card-cta,
@@ -43,11 +43,8 @@
 #galeriaAnoMenu { right: 0; left: auto; }
 #secaoGaleria .galeria-form .controls-inner { grid-template-columns: minmax(0, 1fr) auto auto; gap: 7px; align-items: center; }
 .galeria-limpar.chip {
-  min-height: 44px; justify-self: end; align-self: center; margin-inline: 8px 3px;
-  color: var(--rosa-galeria); background: transparent; border-color: transparent;
-  text-decoration: underline; text-underline-offset: 3px;
+  justify-self: end; align-self: center; margin-inline: 8px 3px;
 }
-.galeria-limpar.chip:hover { color: var(--rosa-galeria); background: var(--rosa-galeria-claro); }
 .galeria-campo-nome { display: grid; padding: 5px 10px; border-radius: 8px; }
 .galeria-campo-nome:focus-within { background: var(--rosa-galeria-claro); }
 .galeria-campo-nome input { width: 100%; min-height: 35px; background: transparent; color: var(--text); border: 0; font: inherit; }

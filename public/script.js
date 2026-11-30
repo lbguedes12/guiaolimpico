@@ -406,7 +406,10 @@ const opcoesPublico = new Map([['', 'Todos os públicos'],
 const seletoresPublico = ['catalogo', 'cal'].map(prefixo => {
   const btn = document.getElementById(prefixo + 'PublicoBtn');
   const menu = document.getElementById(prefixo + 'PublicoMenu');
-  for (const [valor, label] of opcoesPublico) {
+  const opcoes = prefixo === 'cal' ? new Map([
+    ['', opcoesPublico.get('')], ['medio', 'Ensino Médio'], ...[...opcoesPublico].slice(1)
+  ]) : opcoesPublico;
+  for (const [valor, label] of opcoes) {
     const opcao = document.createElement('button');
     opcao.type = 'button';
     opcao.className = 'area-dropdown-option';
@@ -415,7 +418,10 @@ const seletoresPublico = ['catalogo', 'cal'].map(prefixo => {
     menu.append(opcao);
   }
   marcarOpcao(menu, 'publico', '');
-  return prepararSeletor(btn, menu, opcao => definirPublico(opcao.dataset.publico));
+  return prepararSeletor(btn, menu, opcao => {
+    if (prefixo === 'cal') definirPublicoCalendario(opcao.dataset.publico);
+    else definirPublico(opcao.dataset.publico);
+  });
 });
 const seletores = [
   prepararSeletor(document.getElementById('sortBtn'), document.getElementById('sortDropdown'),
@@ -428,11 +434,14 @@ const seletores = [
     atualizarArea();
     filtrar();
   }),
+  prepararSeletor(document.getElementById('calTipoBtn'), document.getElementById('calTipoMenu'), opcao => {
+    definirTipoCalendario(opcao.dataset.tipo);
+    if (calendarioCarregado) renderCalendario();
+  }),
   prepararSeletor(document.getElementById('calAreaBtn'), document.getElementById('calAreaMenu'), opcao => {
     calAreaAtiva = opcao.dataset.area;
     atualizarArea('calArea', calAreaAtiva);
-    calDiaSelecionado = null;
-    renderCalendario();
+    if (calendarioCarregado) renderCalendario();
   }),
   ...seletoresPublico
 ];
@@ -480,20 +489,26 @@ function renderAreaDropdown(registros, prefixo = 'areaDropdown', area = areaAtiv
   atualizarArea(prefixo, selecionada);
   return selecionada;
 }
+function atualizarSeletorPublico(prefixo, valor) {
+  const btn = document.getElementById(prefixo + 'PublicoBtn');
+  const menu = document.getElementById(prefixo + 'PublicoMenu');
+  const label = valor === 'medio' ? 'Ensino Médio' : opcoesPublico.get(valor);
+  btn.querySelector('.btn-label').textContent = label;
+  btn.setAttribute('aria-label', 'Público-alvo: ' + label);
+  btn.classList.toggle('ativo', Boolean(valor));
+  marcarOpcao(menu, 'publico', valor);
+}
+
 function definirPublico(valor) {
   publicoAtivo = valor;
-  for (const { btn, menu } of seletoresPublico) {
-    const label = opcoesPublico.get(valor);
-    btn.querySelector('.btn-label').textContent = label;
-    btn.setAttribute('aria-label', 'Público-alvo: ' + label);
-    btn.classList.toggle('ativo', Boolean(valor));
-    marcarOpcao(menu, 'publico', valor);
-  }
+  atualizarSeletorPublico('catalogo', valor);
   if (catalogoDisponivel) filtrar();
-  if (calendarioCarregado) {
-    calDiaSelecionado = null;
-    renderCalendario();
-  }
+}
+
+function definirPublicoCalendario(valor) {
+  calPublicoAtivo = valor;
+  atualizarSeletorPublico('cal', valor);
+  if (calendarioCarregado) renderCalendario();
 }
 
 function faixaAnoEscolar(publico) {
@@ -538,6 +553,7 @@ function atendeFiltroPublico(publico, filtro) {
   if (!filtro) return true;
   const partes = (publico || '').split(/\s*[;|]\s*/);
   if (filtro === 'idade') return partes.some(parte => faixaEtaria(parte));
+  if (filtro === 'medio') return partes.some(parte => faixaAnoEscolar(parte)?.[1] >= 10);
   return partes.some(parte => {
     const faixa = faixaAnoEscolar(parte);
     return faixa && Number(filtro) >= faixa[0] && Number(filtro) <= faixa[1];
@@ -579,7 +595,9 @@ const formatoDataAgenda = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit', month: '2-digit', year: 'numeric'
 });
 
-function formatarPeriodoAgenda({ inicio, fim }) {
+function formatarPeriodoAgenda(periodo) {
+  if (!periodo) return 'Data a confirmar';
+  const { inicio, fim } = periodo;
   const data = formatoDataAgenda.format(inicio);
   return fim && +fim !== +inicio ? `${data} a ${formatoDataAgenda.format(fim)}` : data;
 }
@@ -846,6 +864,15 @@ document.querySelector('.header-voltar-inicio').addEventListener('keydown', e =>
 /* ===== TROCA DE ABAS ===== */
 const ABAS_ORDEM = ['olimpiadas', 'calendario', 'vagas', 'trilhas', 'galeria'];
 const ABA_TAB_ID = { olimpiadas: 'tabOlimpiadas', calendario: 'tabCalendario', vagas: 'tabVagas', trilhas: 'tabTrilhas', galeria: 'tabGaleria' };
+const tituloInicio = document.title;
+
+const atalhoConteudo = document.querySelector('.atalho-conteudo');
+atalhoConteudo.addEventListener('click', evento => {
+  evento.preventDefault();
+  const secao = document.querySelector('.page-section.ativa');
+  secao.focus({ preventScroll: true });
+  secao.scrollIntoView({ block: 'start' });
+});
 
 function trocarAba(aba, registrar = true) {
   seletores.forEach(seletor => seletor.abrir(false));
@@ -854,6 +881,9 @@ function trocarAba(aba, registrar = true) {
   if (aba !== 'inicio' && !ABAS_ORDEM.includes(aba)) aba = 'inicio';
   const selecionada = ABA_TAB_ID[aba] ? document.getElementById(ABA_TAB_ID[aba]) : null;
   const idSecao = selecionada?.getAttribute('aria-controls') || 'secaoInicio';
+  document.title = selecionada
+    ? document.getElementById(idSecao).querySelector('h1').textContent.trim() + ' | ' + tituloInicio
+    : tituloInicio;
   document.querySelectorAll('.page-section').forEach(secao => secao.classList.toggle('ativa', secao.id === idSecao));
   document.querySelectorAll('.page-tab').forEach(tab => {
     const ativo = tab === selecionada;
@@ -862,6 +892,7 @@ function trocarAba(aba, registrar = true) {
     tab.tabIndex = ativo ? 0 : -1;
   });
   document.body.classList.toggle('modo-entrada', aba === 'inicio');
+  atalhoConteudo.setAttribute('href', '#' + idSecao);
   if (registrar && location.hash !== '#' + aba) history.pushState(null, '', '#' + aba);
   const foco = selecionada || document.querySelector('.inicio-card');
   if (registrar) foco?.focus({ preventScroll: true });
@@ -1568,16 +1599,28 @@ const TIPOS_CALENDARIO = {
   outro: { singular: 'Outra data', plural: 'Outras datas', cor: 'var(--dourado-rico)' },
 };
 const CAL_EL = Object.fromEntries(
-  ['Busca', 'Grade', 'GradeWrap', 'MesTitulo', 'MesSalto', 'Hoje', 'Body', 'Stats', 'Prev', 'Next', 'Fontes', 'IrLista', 'Pdf'].map(id => [id, document.getElementById('cal' + id)])
+  ['Busca', 'Grade', 'GradeWrap', 'MesTitulo', 'MesSalto', 'Hoje', 'Body', 'Stats', 'Prev', 'Next', 'Fontes', 'IrLista', 'Pdf', 'Limpar', 'ResumoBusca', 'AgendaTitulo', 'PdfEscopo'].map(id => [id, document.getElementById('cal' + id)])
 );
 let calTipo = 'todos';
 let calAreaAtiva = 'Todas';
+let calPublicoAtivo = '';
 let fontesCalendario = {};
 let eventosCalendario = [];
 let agendaNaTela = [];
 let catalogoDisponivel = false;
 let calendarioCarregado = false;
 let cargaCalendario;
+
+function definirTipoCalendario(valor) {
+  calTipo = valor;
+  const btn = document.getElementById('calTipoBtn');
+  const label = TIPOS_CALENDARIO[valor]?.plural || 'Todos';
+  btn.querySelector('.btn-label').textContent = label;
+  btn.setAttribute('aria-label', 'Tipo de evento: ' + label);
+  btn.classList.toggle('ativo', valor !== 'todos');
+  marcarOpcao(document.getElementById('calTipoMenu'), 'tipo', valor);
+}
+definirTipoCalendario('todos');
 
 function periodoDeMarco(data) {
   return data ? { inicio: data, fim: null, eRange: false } : null;
@@ -1597,7 +1640,7 @@ function montarAgenda() {
     return marcos;
   });
   eventosCalendario = [...inscricoes, ...eventosPublicos];
-  calAreaAtiva = renderAreaDropdown(eventosCalendario.filter(item => item._periodo), 'calArea', calAreaAtiva);
+  calAreaAtiva = renderAreaDropdown(eventosCalendario, 'calArea', calAreaAtiva);
   if (calendarioCarregado) renderCalendario();
 }
 
@@ -1662,17 +1705,75 @@ function imprimirMesCalendario() {
 
 CAL_EL.Pdf.addEventListener('click', imprimirMesCalendario);
 
+function renderAgenda(lista, geral = false) {
+  agendaNaTela = lista;
+  const renderItem = (item, indice) => {
+    const tipo = TIPOS_CALENDARIO[item._tipo];
+    const { inicio, fim } = item._periodo || {};
+    const periodo = fim && +inicio !== +fim ? formatarPeriodoAgenda(item._periodo) : '';
+    const data = formatarPeriodoAgenda(item._periodo);
+    const detalhes = [periodo, item.local, item.horario].filter(Boolean).join(' · ');
+    const dataVisivel = inicio ? '<b>' + String(inicio.getDate()).padStart(2, '0') + '</b><small>' +
+      MESES_PT[inicio.getMonth()] + (geral ? ' ' + inicio.getFullYear() : '') + '</small>' : '<small>A confirmar</small>';
+    return `<button type="button" class="agenda-evento" style="--tipo-cor:${tipo.cor}" data-evento-agenda="${indice}"
+      aria-haspopup="dialog" aria-label="${tipo.singular}: ${esc(item.nome)}${item.fase ? ', ' + esc(item.fase) : ''}, ${esc(data)}">
+      <span class="agenda-evento-data">${dataVisivel}</span>
+      <span class="agenda-evento-info">
+        <span class="agenda-evento-tipo">${tipo.singular}${item.fase ? ' · ' + esc(item.fase) : ''}</span>
+        <strong>${esc(item.nome)}</strong>
+        ${detalhes ? '<small>' + esc(detalhes) + '</small>' : ''}
+      </span>
+    </button>`;
+  };
+  CAL_EL.Body.innerHTML = lista.length ? lista.map(renderItem).join('') :
+    geral ? '' : '<p class="cal-empty">Nenhum evento para este período.</p>';
+}
+
+function renderFontesCalendario() {
+  const falhas = Object.keys(fontesCalendario).filter(tipo => !fontesCalendario[tipo]);
+  CAL_EL.Fontes.innerHTML = falhas.length
+    ? `<p>Não foi possível atualizar: ${falhas.map(tipo => tipo === 'eventos' ? 'eventos' : 'inscrições').join(', ')}.</p><button type="button" class="chip" data-tentar-calendario>Tentar novamente</button>`
+    : '';
+}
+
 function renderCalendario() {
-  const { Busca, Grade, GradeWrap, MesTitulo, MesSalto, Stats, Body, Fontes, IrLista } = CAL_EL;
-  IrLista.disabled = false;
-  const diaComFoco = Grade.contains(document.activeElement);
+  const { Busca, Grade, GradeWrap, MesTitulo, MesSalto, Stats, IrLista, Limpar, ResumoBusca, AgendaTitulo, Pdf, PdfEscopo } = CAL_EL;
   const busca = norm(Busca.value);
-  const base = eventosCalendario.filter(item =>
-    item._periodo && (calTipo === 'todos' || item._tipo === calTipo) &&
-    (calAreaAtiva === 'Todas' || item.area === calAreaAtiva) &&
-    atendeFiltroPublico(item.publico, publicoAtivo)
-  );
-  const filtrados = busca ? base.filter(item => item._busca.includes(busca)) : base;
+  const geral = Boolean(busca || calTipo !== 'todos' || calAreaAtiva !== 'Todas' || calPublicoAtivo);
+  Limpar.disabled = !geral;
+  GradeWrap.hidden = geral;
+  IrLista.hidden = geral;
+  IrLista.disabled = false;
+  Pdf.hidden = geral;
+  PdfEscopo.hidden = geral;
+  Stats.hidden = geral;
+  AgendaTitulo.textContent = geral ? 'Eventos encontrados' : 'Agenda';
+  GradeWrap.parentElement.classList.toggle('cal-busca-geral', geral);
+  if (geral) {
+    const lista = eventosCalendario.filter(item =>
+      (calTipo === 'todos' || item._tipo === calTipo) &&
+      (calAreaAtiva === 'Todas' || item.area === calAreaAtiva) &&
+      atendeFiltroPublico(item.publico, calPublicoAtivo) &&
+      (!busca || item._busca.includes(busca))
+    ).sort((a, b) => (a._periodo?.inicio?.getTime() ?? Number.MAX_SAFE_INTEGER) -
+      (b._periodo?.inicio?.getTime() ?? Number.MAX_SAFE_INTEGER));
+    const fontesCompletas = Object.values(fontesCalendario).every(Boolean);
+    if (lista.length) {
+      const quantidade = lista.length + (lista.length === 1 ? ' evento encontrado' : ' eventos encontrados');
+      ResumoBusca.textContent = fontesCompletas ? quantidade : quantidade + ' nas fontes disponíveis';
+    } else {
+      ResumoBusca.textContent = fontesCompletas
+        ? 'Nenhum evento encontrado. Tente outra busca ou limpe os filtros.'
+        : 'Nenhum resultado nas fontes disponíveis.';
+    }
+    AgendaTitulo.parentElement.hidden = lista.length === 0;
+    renderAgenda(lista, true);
+    renderFontesCalendario();
+    return;
+  }
+  ResumoBusca.textContent = '';
+  AgendaTitulo.parentElement.hidden = false;
+  const diaComFoco = Grade.contains(document.activeElement);
   const hoje = hojeSemHora();
   const mesHoje = { ano: hoje.getFullYear(), mes: hoje.getMonth() };
   const chaveMes = ({ ano, mes }) => ano * 12 + mes;
@@ -1691,7 +1792,7 @@ function renderCalendario() {
   }
   MesSalto.value = meses.some(m => chaveMes(m) === chaveMes(calMesAtual)) ? chaveMes(calMesAtual) : '';
   MesSalto.disabled = meses.length === 0;
-  const noMes = itensNoMes(filtrados, ano, mes);
+  const noMes = itensNoMes(eventosCalendario, ano, mes);
   atualizarBotaoPdf();
   const diaComEventos = new Map();
   const primeiro = (new Date(ano, mes, 1).getDay() + 6) % 7;
@@ -1707,7 +1808,6 @@ function renderCalendario() {
     }
   }
   const diaAtual = diaComFoco ? Number(document.activeElement.dataset.dia) : null;
-  GradeWrap.hidden = false;
   Grade.innerHTML = '<span class="cal-dia vazio" aria-hidden="true"></span>'.repeat(primeiro) +
     Array.from({ length: ultimo }, (_, i) => {
       const dia = i + 1;
@@ -1724,31 +1824,12 @@ function renderCalendario() {
   if (diaAtual) Grade.querySelector(`[data-dia="${diaAtual}"]`)?.focus({ preventScroll: true });
 
   const lista = calDiaSelecionado ? diaComEventos.get(calDiaSelecionado) || [] : noMes;
-  agendaNaTela = lista;
   const rotulo = calDiaSelecionado ? `${calDiaSelecionado} de ${MESES_PT_LONGO[mes]}` : `${MESES_PT_LONGO[mes]} ${ano}`;
   Stats.innerHTML = `<strong>${lista.length}</strong> ${lista.length === 1 ? 'evento' : 'eventos'} em ${rotulo}` +
     (calDiaSelecionado ? ' · <button type="button" class="cal-ver-mes">Ver mês inteiro</button>' : '');
 
-  const renderItem = (item, indice) => {
-    const tipo = TIPOS_CALENDARIO[item._tipo];
-    const { inicio, fim } = item._periodo;
-    const periodo = fim && +inicio !== +fim ? formatarPeriodoAgenda(item._periodo) : '';
-    const detalhes = [periodo, item.local, item.horario].filter(Boolean).join(' · ');
-    return `<button type="button" class="agenda-evento" style="--tipo-cor:${tipo.cor}" data-evento-agenda="${indice}"
-      aria-haspopup="dialog" aria-label="${tipo.singular}: ${esc(item.nome)}${item.fase ? ', ' + esc(item.fase) : ''}">
-      <span class="agenda-evento-data"><b>${String(inicio.getDate()).padStart(2, '0')}</b><small>${MESES_PT[inicio.getMonth()]}</small></span>
-      <span class="agenda-evento-info">
-        <span class="agenda-evento-tipo">${tipo.singular}${item.fase ? ' · ' + esc(item.fase) : ''}</span>
-        <strong>${esc(item.nome)}</strong>
-        ${detalhes ? '<small>' + esc(detalhes) + '</small>' : ''}
-      </span>
-    </button>`;
-  };
-  Body.innerHTML = lista.length ? lista.map(renderItem).join('') : '<p class="cal-empty">Nenhum evento para este período e filtros.</p>';
-  const falhas = Object.keys(fontesCalendario).filter(tipo => !fontesCalendario[tipo]);
-  Fontes.innerHTML = falhas.length
-    ? `<p>Não foi possível atualizar: ${falhas.map(tipo => tipo === 'eventos' ? 'eventos' : 'inscrições').join(', ')}.</p><button type="button" class="chip" data-tentar-calendario>Tentar novamente</button>`
-    : '';
+  renderAgenda(lista);
+  renderFontesCalendario();
 }
 
 function selecionarMesUnificado(ano, mes) {
@@ -1796,19 +1877,15 @@ CAL_EL.IrLista.addEventListener('click', () => {
   rolarERealcarLista(CAL_EL.Stats);
 });
 CAL_EL.Busca.addEventListener('input', debounce(() => {
-  if (!calendarioCarregado) return;
-  calDiaSelecionado = null;
-  renderCalendario();
+  if (calendarioCarregado) renderCalendario();
 }, 180));
-document.getElementById('calTipos').addEventListener('click', e => {
-  const botao = e.target.closest('[data-tipo]');
-  if (!botao || !calendarioCarregado) return;
-  calTipo = botao.dataset.tipo;
-  calDiaSelecionado = null;
-  document.querySelectorAll('#calTipos [data-tipo]').forEach(item =>
-    item.setAttribute('aria-pressed', String(item === botao))
-  );
-  renderCalendario();
+CAL_EL.Limpar.addEventListener('click', () => {
+  CAL_EL.Busca.value = '';
+  definirTipoCalendario('todos');
+  calAreaAtiva = 'Todas';
+  atualizarArea('calArea', calAreaAtiva);
+  definirPublicoCalendario('');
+  CAL_EL.Busca.focus();
 });
 CAL_EL.Fontes.addEventListener('click', e => {
   const botao = e.target.closest('[data-tentar-calendario]');
@@ -1891,7 +1968,7 @@ function prepararEventos(itens) {
       : /\b\d{4}\b/.test(item.data) ? parsePeriodoProva(item.data) : null;
     return {
       ...item, _tipo: item.tipo, _periodo: periodo,
-      _busca: norm([item.nome, item.area, item.fase, item.local].filter(Boolean).join(' '))
+      _busca: norm([item.nome, item.area, item.fase, item.local, item.publico].filter(Boolean).join(' '))
     };
   });
 }

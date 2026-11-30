@@ -439,7 +439,7 @@
     .inicio-hero {
       position: relative; display: grid; grid-template-columns: clamp(94px, 12vw, 154px) minmax(0, 1fr);
       gap: clamp(24px, 4vw, 54px); align-items: center; width: min(100%, 1080px);
-      margin: 0 auto; padding: clamp(36px, 6.3vw, 92px) clamp(2px, 1vw, 16px);
+      margin: 0 auto; padding: clamp(32px, 5.4vw, 80px) clamp(2px, 1vw, 16px);
       text-align: left;
     }
     .inicio-hero::before {
@@ -457,7 +457,7 @@
     .inicio-instituicao { font-size: .91rem; font-weight: 700; margin-top: 18px; color: #e9f2eb; line-height: 1.4; }
     .inicio-descricao { color: #dce8df; max-width: 62ch; margin-top: 8px; line-height: 1.55; font-size: clamp(.91rem, 1.6vw, 1.12rem); }
     @media (max-width: 560px) {
-      .inicio-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 25px 2px 28px; }
+      .inicio-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 20px 2px 23px; }
       .inicio-crest { width: 62px; padding: 3px; }
       .inicio-hero-conteudo { padding-left: 14px; }
       .inicio-instituicao { margin-top: 12px; font-size: .79rem; }
@@ -1240,8 +1240,15 @@
 .filtro-publico .area-dropdown-menu { max-height: min(50vh, 22rem); overflow-y: auto; overscroll-behavior: contain; }
 .area-dropdown-btn .btn-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #secaoOlimpiadas .filters-fixos .chip { min-height: 40px; padding-inline: 14px; }
-.chip-limpar { color: var(--dourado-texto); background: var(--dourado-lt); border-color: #b79456; }
-.chip-limpar:hover { color: var(--dourado-texto); background: #f1e1ba; border-color: var(--dourado-rico); }
+.faixa-busca .chip-limpar {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+  color: var(--cor-secao, var(--verde)); background: transparent; border-color: transparent;
+}
+.faixa-busca .chip-limpar:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cor-secao, var(--verde)) 9%, white);
+}
+.faixa-busca .chip-limpar svg { flex: 0 0 auto; width: 17px; height: 17px; }
+.faixa-busca .chip-limpar:disabled { opacity: .65; cursor: default; }
 .portal-marca svg { width: 20px; height: 20px; }
 .cal-filtros { align-items: start; }
 #secaoCalendario .filtro-publico .area-dropdown-btn { min-height: 42px; }
@@ -1365,13 +1372,7 @@
   color: var(--verde-escuro);
   box-shadow: inset 0 0 0 1px var(--verde-escuro);
 }
-#secaoOlimpiadas .faixa-busca #limparFiltros {
-  background: transparent;
-  border-color: transparent;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-#secaoOlimpiadas .faixa-busca #limparFiltros:hover { background: var(--dourado-lt); }
+#secaoOlimpiadas .filters-fixos .chip-limpar { min-height: 44px; }
 .faixa-busca :is(.sort-dropdown, .area-dropdown-menu) {
   min-width: 100%;
   width: max-content;
@@ -1412,28 +1413,44 @@
 .page-tab.ativo { border-bottom-color: var(--cor-secao); }
 :is(#secaoCalendario, #secaoVagas, #secaoTrilhas) .section-heading h1 { border-left-color: var(--cor-secao); }
 
-#secaoCalendario .faixa-busca .controls-inner {
-  grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, 1fr));
-  grid-template-areas: "busca area publico";
-}
 #secaoCalendario .faixa-busca .search-wrap { grid-area: busca; min-width: 0; }
+#calTipoWrap { grid-area: ordenacao; min-width: 0; border-inline-start: 1px solid var(--border); }
 #calAreaWrap { grid-area: area; min-width: 0; }
 #secaoCalendario .faixa-busca .filtro-publico { grid-area: publico; }
 #secaoCalendario .faixa-busca :is(.search-wrap:focus-within, .area-dropdown-btn:hover, .area-dropdown-btn.ativo, [aria-expanded="true"]) {
   background: color-mix(in srgb, var(--cor-secao) 9%, white);
 }
-#secaoCalendario .cal-filtros { align-items: center; margin-block: 12px 16px; }
-#secaoCalendario .cal-tipos [data-tipo="todos"] { --tipo-cor: var(--cor-secao); }
+.cal-acoes { grid-area: acoes; display: flex; align-items: center; justify-content: flex-end; padding: 4px; border-top: 1px solid var(--border); }
+.cal-acoes #calIrLista { margin-inline-end: auto; align-self: center; }
+#secaoCalendario .cal-layout { margin-top: 16px; }
 #calPublicoMenu { left: auto; right: 0; }
+.cal-resumo-busca { margin: 14px 0; color: var(--text-soft); font-weight: 600; }
+.cal-resumo-busca:empty { margin: 0; }
+.cal-layout.cal-busca-geral { grid-template-columns: minmax(0, 1fr); }
+.cal-busca-geral .cal-agenda { min-width: 0; }
+.cal-busca-geral .agenda-evento { grid-template-columns: 4.6rem minmax(0, 1fr); }
+.cal-busca-geral .cal-agenda-cabecalho { margin-bottom: 12px; }
+.cal-busca-geral .cal-agenda:has(.prova-list:empty) { display: none; }
+#secaoCalendario [hidden] { display: none; }
+@media (min-width: 1024px) {
+  .cal-acoes { border-top: 0; border-inline-start: 1px solid var(--border); padding-inline-start: 10px; }
+}
 @media (max-width: 680px) {
-  #secaoCalendario .faixa-busca .controls-inner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "busca busca" "area publico";
-  }
   #secaoCalendario :is(#calAreaWrap, .filtro-publico) { border-top: 1px solid var(--border); }
   #secaoCalendario #calAreaWrap { border-inline-start: 0; }
-  #secaoCalendario .cal-filtros { display: grid; }
+  #calTipoMenu { left: auto; right: 0; }
   #secaoCalendario #calIrLista { min-height: 44px; }
+}
+
+.atalho-conteudo {
+  position: fixed; inset: 12px auto auto 12px; z-index: 1000;
+  transform: translateY(calc(-100% - 24px));
+  padding: 12px 16px; border-radius: 8px; color: white; background: var(--verde-escuro);
+}
+.atalho-conteudo:focus { transform: none; outline: 3px solid #e5c887; outline-offset: 2px; }
+.page-section[tabindex="-1"] { scroll-margin-top: 72px; }
+@media (max-width: 680px) {
+  .vaga-info-text { text-align: start; }
 }
 
 .cal-agenda-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
