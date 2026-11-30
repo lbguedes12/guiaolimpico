@@ -1,3 +1,4 @@
+import { InputError } from './input-error.js';
 import { secoes, tiposEvento } from '../public/campos.js';
 import { authenticated, login, logout } from './auth.js';
 import { dataISOValida } from './datas.js';
@@ -37,13 +38,13 @@ function publicDate(value) {
 }
 
 function validate(section, body, table, currentId) {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Dados inválidos.');
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new InputError('Dados inválidos.');
   const data = {};
   for (const [name, label, type, required] of section.campos) {
     const raw = body[name];
     const value = typeof raw === 'string' ? raw.trim() : raw;
     const empty = value === '' || value === null || value === undefined;
-    if (required && empty && (name !== 'universidade' || body.publicado)) throw new Error('Preencha ' + label + '.');
+    if (required && empty && (name !== 'universidade' || body.publicado)) throw new InputError('Preencha ' + label + '.');
 
     if (name === 'ordem' && (table === 'vagas' || table === 'trilhas') && empty) {
       if (currentId === null || Object.hasOwn(body, name)) data[name] = null;
@@ -53,25 +54,25 @@ function validate(section, body, table, currentId) {
       const min = required ? 1 : 0;
       const number = empty ? (name === 'ordem' ? 0 : null) : Number(value);
       if (!empty && (!/^[0-9]+$/.test(String(value)) || !Number.isSafeInteger(number) || number < min)) {
-        throw new Error(label + ' deve ser um número inteiro válido.');
+        throw new InputError(label + ' deve ser um número inteiro válido.');
       }
       data[name] = number;
       continue;
     }
 
     const text = empty ? '' : value;
-    if (typeof text !== 'string' || text.length > (type === 'textarea' ? 24000 : 800)) throw new Error(label + ' inválido ou muito longo.');
-    if (type === 'tipoEvento' && !Object.hasOwn(tiposEvento, text)) throw new Error('Selecione um tipo de evento.');
-    if (type === 'date' && text && !dataISOValida(text)) throw new Error(label + ' inválida.');
+    if (typeof text !== 'string' || text.length > (type === 'textarea' ? 24000 : 800)) throw new InputError(label + ' inválido ou muito longo.');
+    if (type === 'tipoEvento' && !Object.hasOwn(tiposEvento, text)) throw new InputError('Selecione um tipo de evento.');
+    if (type === 'date' && text && !dataISOValida(text)) throw new InputError(label + ' inválida.');
     if (type === 'url' && text) {
       const url = URL.parse(text);
-      if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error(label + ' deve ser um link HTTP ou HTTPS.');
+      if (!url || !['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new InputError(label + ' deve ser um link HTTP ou HTTPS.');
     }
     data[name] = text;
   }
-  if (data.inicio && data.termino && data.inicio > data.termino) throw new Error('O encerramento deve ocorrer após a abertura.');
-  if (data.dataFim && (!data.dataInicio || data.dataFim < data.dataInicio)) throw new Error('Informe uma data inicial válida antes da data final.');
-  if (typeof body.publicado !== 'boolean') throw new Error('Estado de publicação inválido.');
+  if (data.inicio && data.termino && data.inicio > data.termino) throw new InputError('O encerramento deve ocorrer após a abertura.');
+  if (data.dataFim && (!data.dataInicio || data.dataFim < data.dataInicio)) throw new InputError('Informe uma data inicial válida antes da data final.');
+  if (typeof body.publicado !== 'boolean') throw new InputError('Estado de publicação inválido.');
   data.publicado = Number(body.publicado);
   return data;
 }
@@ -98,9 +99,9 @@ async function readPublic(db, name) {
 }
 
 async function readBody(request) {
-  if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') throw new Error('Envie dados em JSON.');
+  if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') throw new InputError('Envie dados em JSON.');
   const reader = request.body?.getReader();
-  if (!reader) throw new Error('Dados ausentes.');
+  if (!reader) throw new InputError('Dados ausentes.');
   let size = 0;
   let text = '';
   const decoder = new TextDecoder();
@@ -110,12 +111,12 @@ async function readBody(request) {
     size += value.byteLength;
     if (size > 200000) {
       await reader.cancel();
-      throw new Error('Pedido muito grande.');
+      throw new InputError('Pedido muito grande.');
     }
     text += decoder.decode(value, { stream: true });
   }
   try { return JSON.parse(text + decoder.decode()); }
-  catch { throw new Error('JSON inválido.'); }
+  catch { throw new InputError('JSON inválido.'); }
 }
 
 async function admin(request, env, path, origin) {
@@ -125,9 +126,13 @@ async function admin(request, env, path, origin) {
   if (path === 'sessao' && method === 'GET') return json({ autenticado: await authenticated(request, env) });
   if (path === 'entrar' && method === 'POST') {
     let body;
-    try { body = await readBody(request); } catch (error) { return fail(error.message); }
+    try { body = await readBody(request); }
+    catch (error) {
+      if (!(error instanceof InputError)) throw error;
+      return fail(error.message);
+    }
     const result = await login(request, env, body?.senha);
-    const messages = { 401: 'Senha incorreta.', 429: 'Limite de tentativas atingido. Tente novamente em alguns minutos.', 503: 'A senha administrativa ainda precisa ser configurada.' };
+    const messages = { 401: 'Senha incorreta.', 429: 'Limite de tentativas atingido. Tente novamente em alguns minutos.', 503: 'O acesso administrativo está temporariamente indisponível.' };
     return result.cookie ? json({ ok: true }, 200, { 'Set-Cookie': result.cookie }) : fail(messages[result.status], result.status);
   }
   if (!(await authenticated(request, env))) return fail('Entre no painel para continuar.', 401);
@@ -156,7 +161,10 @@ async function admin(request, env, path, origin) {
     if (method === 'POST' && id === null || method === 'PUT' && id !== null) {
       let record;
       try { record = validate(secoes[table], await readBody(request), table, id); }
-      catch (error) { return fail(error.message); }
+      catch (error) {
+        if (!(error instanceof InputError)) throw error;
+        return fail(error.message);
+      }
       const fields = Object.keys(record);
       const values = Object.values(record);
       if (id === null) {
@@ -192,8 +200,8 @@ export default {
       }
       if (url.pathname.startsWith('/api/')) return fail('Rota inexistente.', 404);
       return await env.ASSETS.fetch(request);
-    } catch (error) {
-      console.error(error);
+    } catch {
+      console.error('Falha inesperada no Worker.');
       return fail('O serviço está temporariamente indisponível.', 500);
     }
   }

@@ -1,3 +1,4 @@
+import { InputError } from './input-error.js';
 import { normalizar, premiacoes } from '../public/galeria-campos.js';
 import { lerCsv } from './galeria-csv.js';
 
@@ -12,15 +13,15 @@ const join = ' FROM galeria_premiacoes p JOIN galeria_edicoes e ON e.id = p.edic
 const limitado = 50;
 
 function lerId(valor) {
-  if (!/^[1-9]\d*$/.test(String(valor)) || !Number.isSafeInteger(Number(valor))) throw new Error('Selecione um registro válido.');
+  if (!/^[1-9]\d*$/.test(String(valor)) || !Number.isSafeInteger(Number(valor))) throw new InputError('Selecione um registro válido.');
   return Number(valor);
 }
 
 function texto(valor, campo, max, obrigatorio = true) {
-  if (typeof valor !== 'string') throw new Error('Informe ' + campo + '.');
+  if (typeof valor !== 'string') throw new InputError('Informe ' + campo + '.');
   const limpo = valor.trim().replace(/\s+/g, ' ');
   if ((obrigatorio && !normalizar(limpo)) || limpo.length > max || /[\u0000-\u001f\u007f]/.test(limpo)) {
-    throw new Error('Confira ' + campo + ' (até ' + max + ' caracteres).');
+    throw new InputError('Confira ' + campo + ' (até ' + max + ' caracteres).');
   }
   return limpo;
 }
@@ -28,7 +29,7 @@ function texto(valor, campo, max, obrigatorio = true) {
 function registro(body) {
   const nome = texto(body?.nome, 'o nome', 160);
   const complemento = texto(body?.complemento ?? '', 'o complemento', 100, false);
-  if (!Object.hasOwn(premiacoes, body.premiacao)) throw new Error('Categoria de premiação inválida.');
+  if (!Object.hasOwn(premiacoes, body.premiacao)) throw new InputError('Categoria de premiação inválida.');
   return [nome, normalizar(nome), body.premiacao, complemento, normalizar(complemento)];
 }
 
@@ -44,7 +45,10 @@ export async function galeriaPublica(db, request, url, rota, { json, fail, readB
   }
   if (rota === 'edicao' && method === 'GET') {
     let id;
-    try { id = lerId(url.searchParams.get('id')); } catch (e) { return fail(e.message); }
+    try { id = lerId(url.searchParams.get('id')); } catch (e) {
+      if (!(e instanceof InputError)) throw e;
+      return fail(e.message);
+    }
     const { results } = await db.prepare('SELECT nome, premiacao, complemento FROM galeria_premiacoes WHERE edicao_id = ? AND publicado = 1 ORDER BY nome_chave, id').bind(id).all();
     return json(results);
   }
@@ -55,7 +59,10 @@ export async function galeriaPublica(db, request, url, rota, { json, fail, readB
       termo = normalizar(texto(body?.nome, 'o nome', 160));
       if (termo.length < 3) return fail('Digite ao menos três caracteres.');
       apos = body.apos == null ? 0 : lerId(body.apos);
-    } catch (e) { return fail(e.message); }
+    } catch (e) {
+      if (!(e instanceof InputError)) throw e;
+      return fail(e.message);
+    }
     const { results } = await db.prepare(
       'SELECT p.id, p.nome, p.premiacao, p.complemento, o.nome AS olimpiada, e.ano' + join +
       ' WHERE p.publicado = 1 AND p.id > ? AND instr(p.nome_chave, ?) > 0 ORDER BY p.id LIMIT ?'
@@ -75,7 +82,7 @@ const destinos = {
     tabela: 'galeria_edicoes', campos: 'olimpiada_id, ano', colunas: 'id, olimpiada_id, ano',
     ordem: 'ano DESC, id', vinculo: 'olimpiada_id',
     validar: b => {
-      if (!/^\d{4}$/.test(String(b?.ano)) || Number(b.ano) < 1900) throw new Error('Informe o ano da edição com quatro dígitos (a partir de 1900).');
+      if (!/^\d{4}$/.test(String(b?.ano)) || Number(b.ano) < 1900) throw new InputError('Informe o ano da edição com quatro dígitos (a partir de 1900).');
       return [lerId(b.olimpiada_id), Number(b.ano)];
     }
   },
@@ -83,7 +90,7 @@ const destinos = {
     tabela: 'galeria_premiacoes', campos: 'edicao_id, nome, nome_chave, premiacao, complemento, complemento_chave, publicado',
     colunas: 'id, edicao_id, nome, premiacao, complemento, publicado', ordem: 'nome_chave, id', vinculo: 'edicao_id',
     validar: b => {
-      if (typeof b?.publicado !== 'boolean') throw new Error('Informe o estado de publicação.');
+      if (typeof b?.publicado !== 'boolean') throw new InputError('Informe o estado de publicação.');
       return [lerId(b.edicao_id), ...registro(b), Number(b.publicado)];
     }
   }
@@ -103,7 +110,7 @@ async function importar(db, body, confirmar, json, fail) {
     const [nome = '', premiacao = '', complemento = ''] = campos;
     const item = { linha, nome: nome.slice(0, 160), premiacao: premiacao.slice(0, 40), complemento: complemento.slice(0, 100), estado: 'valido' };
     try {
-      if (campos.length !== 3) throw new Error('São esperadas três colunas.');
+      if (campos.length !== 3) throw new InputError('São esperadas três colunas.');
       const dados = registro({ nome, premiacao: premiosDeCsv.get(normalizar(premiacao)), complemento });
       const id = chave(dados[1], dados[2], dados[4]);
       if (existentes.has(id) || vistos.has(id)) {
@@ -114,6 +121,7 @@ async function importar(db, body, confirmar, json, fail) {
       validos.push({ dados: [edicao, ...dados], id, linha: registroValido });
       return registroValido;
     } catch (e) {
+      if (!(e instanceof InputError)) throw e;
       return { ...item, estado: 'invalido', mensagem: e.message };
     }
   });
@@ -188,7 +196,7 @@ export async function galeriaAdmin(db, request, rota, { json, fail, readBody }) 
     const msg = String(e.message);
     if (msg.includes('FOREIGN KEY')) return fail('Confira o vínculo. Registros com dependências precisam ser tratados primeiro.', 409);
     if (msg.includes('UNIQUE')) return fail('Já existe um registro com estes dados.', 409);
-    if (msg.includes('D1_') || msg.includes('SQLITE_')) throw e;
-    return fail(msg);
+    if (e instanceof InputError) return fail(msg);
+    throw e;
   }
 }
