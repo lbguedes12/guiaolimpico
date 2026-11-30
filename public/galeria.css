@@ -8,15 +8,15 @@
 
 .galeria-hero {
   position: relative; isolation: isolate; overflow: hidden;
-  padding: clamp(20px, 3vw, 34px); background: var(--rosa-galeria-claro); border-radius: var(--r-lg);
+  background: var(--rosa-galeria-claro); border-left-color: var(--rosa-galeria);
 }
-.galeria-abertura { position: relative; z-index: 1; max-width: 72%; }
+.galeria-abertura { position: relative; z-index: 1; padding-inline-end: clamp(72px, 20vw, 260px); }
 .galeria-hero h2 {
-  color: var(--verde-escuro); font: 650 clamp(1.48rem, 3vw, 2.5rem)/1.1 var(--font-display);
-  letter-spacing: -.035em;
+  display: block;
+  font-size: clamp(1.25rem, 2.4vw, 2rem); line-height: 1.15;
 }
 .galeria-hero h2 em { color: var(--rosa-galeria); font-weight: 600; }
-.galeria-hero p { max-width: 64ch; margin-top: 10px; color: var(--text-soft); font-size: .92rem; }
+.galeria-hero p { color: var(--text-soft); font-size: .92rem; line-height: 1.65; }
 .galeria-ilustracao { position: absolute; right: -1%; top: 0; height: 100%; width: min(34%, 360px); overflow: visible; }
 .galeria-modos { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-block: 12px; }
 .galeria-modos button {
@@ -59,9 +59,8 @@
   color: var(--verde-escuro); font: 650 clamp(1.35rem, 3vw, 2.25rem)/1.15 var(--font-display); margin-bottom: 15px;
 }
 .galeria-ano { color: var(--rosa-galeria); border-inline-start: 1px solid var(--border); padding-inline-start: 15px; font-size: .8em; }
-.galeria-grupos { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.galeria-grupos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .galeria-grupo { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px clamp(12px, 2vw, 20px); }
-.galeria-grupo:only-child { grid-column: 1 / -1; }
 .galeria-grupo h3 {
   display: flex; align-items: center; gap: 9px; padding-bottom: 9px; border-bottom: 1px solid var(--border);
   font: 650 clamp(1.1rem, 2vw, 1.38rem) var(--font-display);
@@ -84,11 +83,8 @@
   .galeria-nomes-extensa li { break-inside: avoid; }
 }
 @media (max-width: 620px) {
-  .galeria-grupos { grid-template-columns: 1fr; gap: 9px; }
-  .galeria-abertura { max-width: 100%; }
-  .galeria-hero { padding: 22px 17px; }
-  .galeria-hero h2 { font-size: clamp(1.35rem, 5.5vw, 1.8rem); }
-  .galeria-hero p { max-width: 32ch; }
+  .galeria-grupos { gap: 9px; }
+  .galeria-abertura { padding-inline-end: 0; }
   .galeria-ilustracao { right: -16%; width: 50%; height: 105%; opacity: .34; }
   #secaoGaleria .area-dropdown-btn { padding-inline: 8px; }
   #secaoGaleria .btn-label { font-size: .8rem; }
