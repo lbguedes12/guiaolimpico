@@ -1438,14 +1438,15 @@
   .cal-acoes { border-top: 0; border-inline-start: 1px solid var(--border); padding-inline-start: 10px; }
 }
 @media (max-width: 680px) {
-  #secaoCalendario .faixa-busca .controls-inner {
+  :is(#secaoOlimpiadas, #secaoCalendario) .faixa-busca .controls-inner {
     grid-template-columns: minmax(0, 1fr) minmax(10.5rem, 1fr);
+    grid-template-rows: minmax(62px, auto) minmax(51px, auto) minmax(53px, auto);
   }
   #secaoCalendario :is(#calAreaWrap, .filtro-publico) { border-top: 1px solid var(--border); }
   #secaoCalendario #calAreaWrap { border-inline-start: 0; }
   #secaoCalendario .faixa-busca .area-dropdown-btn { gap: 4px; line-height: 1.2; }
-  #secaoCalendario .faixa-busca :is(#calAreaBtn, #calPublicoBtn) { min-height: 50px; }
-  #secaoCalendario .faixa-busca #calPublicoBtn:not(.ativo) .btn-label { white-space: nowrap; }
+  :is(#secaoOlimpiadas, #secaoCalendario) .faixa-busca :is(#areaDropdownBtn, #catalogoPublicoBtn, #calAreaBtn, #calPublicoBtn) { min-height: 50px; }
+  :is(#secaoOlimpiadas, #secaoCalendario) .faixa-busca :is(#catalogoPublicoBtn, #calPublicoBtn):not(.ativo) .btn-label { white-space: nowrap; }
   #calTipoMenu { left: auto; right: 0; }
   #secaoCalendario .cal-acoes {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1461,13 +1462,15 @@
     color: white;
   }
 }
-@media (max-width: 400px) {
-  #secaoCalendario .faixa-busca :is(#calAreaBtn, #calPublicoBtn) { min-height: 66px; }
+@media (max-width: 365px) {
+  :is(#secaoOlimpiadas, #secaoCalendario) .faixa-busca .controls-inner {
+    grid-template-rows: minmax(62px, auto) minmax(67px, auto) minmax(53px, auto);
+  }
 }
 @media (max-width: 350px) {
-  #secaoCalendario .faixa-busca .controls-inner { grid-template-columns: minmax(0, 1fr) minmax(10rem, 1fr); }
-  #secaoCalendario .faixa-busca #calPublicoBtn { padding-inline: 5px; }
-  #secaoCalendario .faixa-busca #calAreaBtn { gap: 2px; padding-inline: 4px; }
+  :is(#secaoOlimpiadas, #secaoCalendario) .faixa-busca .controls-inner { grid-template-columns: minmax(0, 1fr) minmax(10rem, 1fr); }
+  :is(#secaoOlimpiadas, #secaoCalendario) .faixa-busca :is(#catalogoPublicoBtn, #calPublicoBtn) { padding-inline: 5px; }
+  :is(#secaoOlimpiadas, #secaoCalendario) .faixa-busca :is(#areaDropdownBtn, #calAreaBtn) { gap: 2px; padding-inline: 4px; }
 }
 
 .atalho-conteudo {
