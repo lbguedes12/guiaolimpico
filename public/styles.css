@@ -1417,20 +1417,14 @@
 #calTipoWrap { grid-area: ordenacao; min-width: 0; border-inline-start: 1px solid var(--border); }
 #calAreaWrap { grid-area: area; min-width: 0; }
 #secaoCalendario .faixa-busca .filtro-publico { grid-area: publico; }
-#secaoCalendario .faixa-busca :is(.search-wrap:focus-within, .area-dropdown-btn:hover, .area-dropdown-btn.ativo, [aria-expanded="true"]) {
+#secaoCalendario .faixa-busca :is(.search-wrap:hover, .search-wrap:focus-within, .area-dropdown-btn:hover, .area-dropdown-btn:focus-visible, .area-dropdown-btn.ativo, [aria-expanded="true"]) {
   background: color-mix(in srgb, var(--cor-secao) 9%, white);
 }
 .cal-acoes { grid-area: acoes; display: flex; align-items: center; justify-content: flex-end; padding: 4px; border-top: 1px solid var(--border); }
 .cal-acoes #calIrLista { margin-inline-end: auto; align-self: center; }
 #secaoCalendario .cal-layout { margin-top: 16px; }
 #calPublicoMenu { left: auto; right: 0; }
-.cal-resumo-busca { margin: 14px 0; color: var(--text-soft); font-weight: 600; }
-.cal-resumo-busca:empty { margin: 0; }
-.cal-layout.cal-busca-geral { grid-template-columns: minmax(0, 1fr); }
-.cal-busca-geral .cal-agenda { min-width: 0; }
-.cal-busca-geral .agenda-evento { grid-template-columns: 4.6rem minmax(0, 1fr); }
-.cal-busca-geral .cal-agenda-cabecalho { margin-bottom: 12px; }
-.cal-busca-geral .cal-agenda:has(.prova-list:empty) { display: none; }
+.cal-agenda.cal-busca-geral .agenda-evento { grid-template-columns: 4.6rem minmax(0, 1fr); }
 #secaoCalendario [hidden] { display: none; }
 @media (min-width: 1024px) {
   .cal-acoes { border-top: 0; border-inline-start: 1px solid var(--border); padding-inline-start: 10px; }
