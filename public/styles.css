@@ -1430,8 +1430,13 @@
   .cal-acoes { border-top: 0; border-inline-start: 1px solid var(--border); padding-inline-start: 10px; }
 }
 @media (max-width: 680px) {
+  #secaoCalendario .faixa-busca .controls-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(10.5rem, 1fr);
+  }
   #secaoCalendario :is(#calAreaWrap, .filtro-publico) { border-top: 1px solid var(--border); }
   #secaoCalendario #calAreaWrap { border-inline-start: 0; }
+  #calPublicoBtn { gap: 4px; }
+  #secaoCalendario .faixa-busca #calPublicoBtn:not(.ativo) .btn-label { white-space: nowrap; }
   #calTipoMenu { left: auto; right: 0; }
   #secaoCalendario #calIrLista { min-height: 44px; }
 }
