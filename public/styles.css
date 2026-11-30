@@ -442,6 +442,9 @@
       margin: 0 auto; padding: clamp(32px, 5.4vw, 80px) clamp(2px, 1vw, 16px);
       text-align: left;
     }
+    @media (min-width: 1024px) {
+      .inicio-hero { padding-block: clamp(32px, 4.65vw, 70px); }
+    }
     .inicio-hero::before {
       content: ''; position: absolute; inset: 0 auto 0 50%; width: 100vw;
       transform: translateX(-50%); background: var(--verde-escuro); z-index: -1;
@@ -993,6 +996,11 @@
 .cal-layout .cal-dia { aspect-ratio: auto; min-height: clamp(39px, 4.1vw, 56px); background: var(--bg); border-radius: 10px; }
 .cal-layout .cal-dia.vazio { background: transparent; }
 .cal-layout .cal-dia.selecionado { background: var(--verde-bg); }
+.cal-layout .cal-grade-semana {
+  padding-block: 5px;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--verde-mid) 12%, var(--verde-bg));
+}
 .cal-layout .cal-grade-semana span { letter-spacing: .02em; }
 .cal-atalhos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
 .cal-atalhos .chip, .cal-atalhos select { min-height: 36px; }
@@ -1435,10 +1443,31 @@
   }
   #secaoCalendario :is(#calAreaWrap, .filtro-publico) { border-top: 1px solid var(--border); }
   #secaoCalendario #calAreaWrap { border-inline-start: 0; }
-  #calPublicoBtn { gap: 4px; }
+  #secaoCalendario .faixa-busca .area-dropdown-btn { gap: 4px; line-height: 1.2; }
+  #secaoCalendario .faixa-busca :is(#calAreaBtn, #calPublicoBtn) { min-height: 50px; }
   #secaoCalendario .faixa-busca #calPublicoBtn:not(.ativo) .btn-label { white-space: nowrap; }
   #calTipoMenu { left: auto; right: 0; }
-  #secaoCalendario #calIrLista { min-height: 44px; }
+  #secaoCalendario .cal-acoes {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px; padding: 7px 4px 1px;
+  }
+  #secaoCalendario .cal-acoes > button { justify-content: center; padding-inline: 8px; }
+  #secaoCalendario #calIrLista {
+    width: 100%; min-height: 40px; margin: 0; padding-inline: 5px; border-radius: 999px;
+    background: var(--cor-secao); color: white; text-decoration: none; line-height: 1.2;
+  }
+  #secaoCalendario #calIrLista:hover {
+    background: color-mix(in srgb, var(--cor-secao) 86%, black);
+    color: white;
+  }
+}
+@media (max-width: 400px) {
+  #secaoCalendario .faixa-busca :is(#calAreaBtn, #calPublicoBtn) { min-height: 66px; }
+}
+@media (max-width: 350px) {
+  #secaoCalendario .faixa-busca .controls-inner { grid-template-columns: minmax(0, 1fr) minmax(10rem, 1fr); }
+  #secaoCalendario .faixa-busca #calPublicoBtn { padding-inline: 5px; }
+  #secaoCalendario .faixa-busca #calAreaBtn { gap: 2px; padding-inline: 4px; }
 }
 
 .atalho-conteudo {
