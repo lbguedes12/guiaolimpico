@@ -478,10 +478,14 @@
       box-shadow: var(--shadow); text-align: left; color: var(--text); cursor: pointer;
       font-family: var(--font-body); transition: border-color .18s, box-shadow .18s;
     }
-    .inicio-card-futuro:disabled { cursor: default; }
+    .inicio-card-futuro { background: var(--bg); border-style: dashed; box-shadow: none; cursor: default; }
+    .inicio-card-futuro-cabecalho { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
     .inicio-card-futuro .inicio-card-icon { color: var(--dourado-texto); background: var(--dourado-lt); }
-    .inicio-card-futuro .inicio-card-cta { color: var(--dourado-texto); }
-    .inicio-card:not(:disabled):hover { border-color: var(--controle); box-shadow: var(--shadow-hv); }
+    .inicio-card-status {
+      padding: 3px 8px; border-radius: 999px; color: var(--dourado-texto);
+      background: var(--dourado-lt); font-size: .72rem; font-weight: 750; white-space: nowrap;
+    }
+    button.inicio-card:not(:disabled):hover { border-color: var(--controle); box-shadow: var(--shadow-hv); }
     .inicio-card-icon {
       grid-column: 1; grid-row: 1/-1; width: 64px; aspect-ratio: 1;
       display: grid; place-items: center; border-radius: var(--r-md); color: var(--verde-escuro);
@@ -1222,6 +1226,21 @@
     .ficha-acao svg { width: 16px; height: 16px; flex-shrink: 0; }
 .ficha-acao:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
 .ficha-acao.modal-detalhes-btn { margin: 0; }
+.ficha-acoes-tematicas .ficha-acao:hover {
+  border-color: var(--modal-color);
+  background: color-mix(in srgb, var(--modal-color) 13%, white);
+}
+.ficha-acoes-tematicas .ficha-acao:focus-visible,
+.ficha-acao.ficha-acao-principal:focus-visible { outline-color: var(--modal-color); }
+.ficha-acao.ficha-acao-principal {
+  border-color: var(--modal-color);
+  background: var(--modal-color);
+  color: white;
+}
+.ficha-acao.ficha-acao-principal:hover {
+  border-color: var(--modal-color);
+  background: color-mix(in srgb, var(--modal-color) 85%, black);
+}
 .ficha-aviso { color: var(--text-soft); font-size: .83rem; }
 @media (max-width: 480px) {
   .painel-lateral .modal { border-radius: 0; }

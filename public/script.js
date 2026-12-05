@@ -628,17 +628,18 @@ function iconeLinkFicha(conteudo) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${conteudo}</svg>`;
 }
 
-function htmlLinksFicha(item) {
+function htmlLinksFicha(item, tematico = false) {
   const links = LINKS_FICHA.map(([campo, rotulo, icone]) => {
     const url = urlFicha(item[campo]) ||
       (campo === 'informacoesUrl' && urlFicha(item.detalhes));
     return url ? `<a class="ficha-acao" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${rotulo} (abre em nova aba)">${iconeLinkFicha(icone)}${rotulo}</a>` : '';
   });
   if (item.detalhes && !urlFicha(item.detalhes)) {
-    links.push(`<button type="button" class="ficha-acao modal-detalhes-btn" onclick="mostrarDetalheOlimpiada()">${iconeLinkFicha(LINKS_FICHA.find(([campo]) => campo === 'informacoesUrl')[2])}Ver detalhes</button>`);
+    links.push(`<button type="button" class="ficha-acao ficha-acao-principal modal-detalhes-btn" onclick="mostrarDetalheOlimpiada()">${iconeLinkFicha(LINKS_FICHA.find(([campo]) => campo === 'informacoesUrl')[2])}Ver detalhes</button>`);
   }
   const acoes = links.join('');
-  return acoes ? `<div class="ficha-acoes">${acoes}</div>` : '';
+  const classe = tematico ? 'ficha-acoes ficha-acoes-tematicas' : 'ficha-acoes';
+  return acoes ? `<div class="${classe}">${acoes}</div>` : '';
 }
 
 function abrirModal(o) {
@@ -666,7 +667,7 @@ function abrirModal(o) {
     body += '<section class="modal-section"><h3 class="modal-section-title">Observações</h3>' +
       o.obs.map(item => '<p class="ficha-observacao">' + esc(item) + '</p>').join('') + '</section>';
   }
-  body += htmlLinksFicha(o);
+  body += htmlLinksFicha(o, true);
   modalBodyOriginal = body;
   modalOlimpiadaAtual = o;
   document.getElementById('modalBody').innerHTML = body;
@@ -861,6 +862,8 @@ document.querySelector('.header-voltar-inicio').addEventListener('keydown', e =>
 const ABAS_ORDEM = ['olimpiadas', 'calendario', 'vagas', 'trilhas', 'galeria'];
 const ABA_TAB_ID = { olimpiadas: 'tabOlimpiadas', calendario: 'tabCalendario', vagas: 'tabVagas', trilhas: 'tabTrilhas', galeria: 'tabGaleria' };
 const tituloInicio = document.title;
+const metaDescricao = document.querySelector('meta[name="description"]');
+const descricaoInicio = metaDescricao.content;
 
 const atalhoConteudo = document.querySelector('.atalho-conteudo');
 atalhoConteudo.addEventListener('click', evento => {
@@ -877,9 +880,11 @@ function trocarAba(aba, registrar = true) {
   if (aba !== 'inicio' && !ABAS_ORDEM.includes(aba)) aba = 'inicio';
   const selecionada = ABA_TAB_ID[aba] ? document.getElementById(ABA_TAB_ID[aba]) : null;
   const idSecao = selecionada?.getAttribute('aria-controls') || 'secaoInicio';
+  const secaoAtual = document.getElementById(idSecao);
   document.title = selecionada
-    ? document.getElementById(idSecao).querySelector('h1').textContent.trim() + ' | ' + tituloInicio
+    ? secaoAtual.querySelector('h1').textContent.trim() + ' | Guia Olímpico'
     : tituloInicio;
+  metaDescricao.content = secaoAtual.dataset.descricao || descricaoInicio;
   document.querySelectorAll('.page-section').forEach(secao => secao.classList.toggle('ativa', secao.id === idSecao));
   document.querySelectorAll('.page-tab').forEach(tab => {
     const ativo = tab === selecionada;
@@ -1915,11 +1920,11 @@ function abrirEventoAgenda(evento) {
     site: evento.site || ficha?.site,
     instagram: evento.instagram || ficha?.instagram,
     regulamento: ficha?.regulamento
-  });
+  }, true);
   if (ficha) {
     const botao = document.createElement('button');
     botao.type = 'button';
-    botao.className = 'ficha-acao';
+    botao.className = 'ficha-acao ficha-acao-principal';
     botao.textContent = 'Ver ficha da olimpíada';
     botao.addEventListener('click', () => abrirModal(ficha));
     corpo.append(botao);

@@ -3,8 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Guia Olímpico — MMO-BSB</title>
-  <meta name="description" content="Guia de Olimpíadas do Conhecimento com prazos de inscrição e calendários — MMO-BSB." />
+  <title>Guia Olímpico – Olimpíadas do Conhecimento | MMO-BSB</title>
+  <meta name="description" content="Guia do MMO-BSB para estudantes encontrarem olimpíadas do conhecimento e consultarem inscrições, calendário de provas e vagas olímpicas." />
+  <link rel="canonical" href="https://guiaolimpico.com.br/" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Guia Olímpico",
+      "url": "https://guiaolimpico.com.br/"
+    }
+  </script>
   <meta name="theme-color" content="#0c2e1c" />
 
   <!-- Open Graph / Twitter Card: melhora o preview do link quando compartilhado  -->
@@ -157,18 +166,21 @@
         <span class="inicio-card-desc">Conheça as meninas de Brasília que conquistaram medalhas e menções honrosas nas Olimpíadas</span>
         <span class="inicio-card-cta">Ver Galeria <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </button>
-      <button type="button" class="inicio-card inicio-card-futuro" data-destino="/meu-ano-olimpico" disabled>
+      <div class="inicio-card inicio-card-futuro">
         <span class="inicio-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></span>
-        <span class="inicio-card-title">Meu Ano Olímpico</span>
-        <span class="inicio-card-desc">Reúna suas conquistas olímpicas do ano em uma recordação especial</span>
-        <span class="inicio-card-cta">Em breve</span>
-      </button>
+        <div class="inicio-card-futuro-cabecalho">
+          <span class="inicio-card-title">Meu Ano Olímpico</span>
+          <span class="inicio-card-status">Em breve</span>
+        </div>
+        <p class="inicio-card-desc">Reúna suas conquistas olímpicas do ano em uma recordação especial</p>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- ABA 1: OLIMPÍADAS -->
-<div class="page-section" id="secaoOlimpiadas" tabindex="-1" role="tabpanel" aria-labelledby="tabOlimpiadas">
+<div class="page-section" id="secaoOlimpiadas" tabindex="-1" role="tabpanel" aria-labelledby="tabOlimpiadas"
+     data-descricao="Encontre olimpíadas do conhecimento por área, público-alvo e situação das inscrições.">
 
 <div class="main section-heading">
   <h1>Olimpíadas</h1>
@@ -256,7 +268,8 @@
 </div><!-- /secaoOlimpiadas -->
 
 <!-- ABA 2: CALENDÁRIO OLÍMPICO -->
-<div class="page-section" id="secaoCalendario" tabindex="-1" role="tabpanel" aria-labelledby="tabCalendario">
+<div class="page-section" id="secaoCalendario" tabindex="-1" role="tabpanel" aria-labelledby="tabCalendario"
+     data-descricao="Consulte datas de inscrição, provas e resultados de olimpíadas do conhecimento no Calendário Olímpico.">
   <div class="cal-page">
     <div class="section-heading">
       <h1>Calendário Olímpico</h1>
@@ -354,7 +367,8 @@
 </div><!-- /secaoCalendario -->
 
 <!-- ABA 4: VAGAS OLÍMPICAS -->
-<div class="page-section" id="secaoVagas" tabindex="-1" role="tabpanel" aria-labelledby="tabVagas">
+<div class="page-section" id="secaoVagas" tabindex="-1" role="tabpanel" aria-labelledby="tabVagas"
+     data-descricao="Conheça universidades que oferecem ingresso por premiações em olimpíadas do conhecimento.">
   <main class="main">
     <div class="section-heading"><h1>Vagas Olímpicas</h1></div>
     <div class="tab-intro">
@@ -371,7 +385,8 @@
 </div><!-- /secaoVagas -->
 
 <!-- ABA 5: TRILHAS INTERNACIONAIS -->
-<div class="page-section" id="secaoTrilhas" tabindex="-1" role="tabpanel" aria-labelledby="tabTrilhas">
+<div class="page-section" id="secaoTrilhas" tabindex="-1" role="tabpanel" aria-labelledby="tabTrilhas"
+     data-descricao="Conheça as etapas e os critérios para representar o Brasil em olimpíadas internacionais.">
   <main class="main">
     <div class="section-heading"><h1>Trilhas Internacionais</h1></div>
     <div class="tab-intro">
@@ -388,7 +403,8 @@
   </main>
 </div><!-- /secaoTrilhas -->
 
-<div class="page-section" id="secaoGaleria" tabindex="-1" role="tabpanel" aria-labelledby="tabGaleria">
+<div class="page-section" id="secaoGaleria" tabindex="-1" role="tabpanel" aria-labelledby="tabGaleria"
+     data-descricao="Conheça estudantes de Brasília que conquistaram medalhas e menções honrosas nas olimpíadas do conhecimento.">
   <main class="main galeria-pagina">
     <div class="section-heading"><h1>Galeria de Honra</h1></div>
     <div class="tab-intro galeria-hero">
@@ -510,7 +526,7 @@
   <footer class="cal-impressao-rodape">
     <div>
       <h2>Acompanhe o calendário online</h2>
-      <a href="https://guiaolimpico.lbguedes12.workers.dev/#calendario">Guia Olímpico</a>
+      <a href="https://guiaolimpico.com.br/#calendario">Guia Olímpico</a>
     </div>
   </footer>
 </section>
