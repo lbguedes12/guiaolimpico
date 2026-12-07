@@ -49,11 +49,11 @@ function escNL(str) {
      - Uma linha começando com "- " vira item de lista; linhas de lista
        consecutivas são agrupadas num único <ul>.
      - Uma linha inteira envolta em "**" (ex.: "**Etapas**") vira um
-       subtítulo (<h4>) em vez de parágrafo/item.
+       subtítulo em vez de parágrafo/item.
    Todo texto passa por esc() antes de virar HTML — a formatação é aplicada
    estruturalmente (por linha), nunca interpretando marcação dentro do texto
    já escapado, então não há caminho de injeção via conteúdo da planilha. */
-function parseTextoDetalhe(texto) {
+function parseTextoDetalhe(texto, nivelSubtitulo = 4) {
   const linhas = String(texto ?? '').split('\n').map(l => l.trim()).filter(Boolean);
   let html = '';
   let listaAberta = false;
@@ -63,7 +63,7 @@ function parseTextoDetalhe(texto) {
     const matchSubtitulo = linha.match(/^\*\*(.+)\*\*$/);
     if (matchSubtitulo) {
       fecharLista();
-      html += `<h4>${esc(matchSubtitulo[1].trim())}</h4>`;
+      html += `<h${nivelSubtitulo}>${esc(matchSubtitulo[1].trim())}</h${nivelSubtitulo}>`;
     } else if (linha.startsWith('- ')) {
       if (!listaAberta) { html += '<ul>'; listaAberta = true; }
       html += `<li>${esc(linha.slice(2).trim())}</li>`;
@@ -205,13 +205,6 @@ const fetchTrilhas = forcar => buscarTabela('trilhas', forcar);
 const fetchEtapas = forcar => buscarTabela('etapas', forcar);
 
 
-function inscricaoLabel(txt) {
-  const lo = (txt||'').toLowerCase();
-  if (lo.includes('convite'))   return '🔒 Apenas por convite';
-  if (lo.includes('escola'))    return '🏫 Via escola';
-  if (lo.includes('estudante')) return '✍️ Inscrição direta';
-  return txt;
-}
 function normalizarURL(s) {
   if (!s || !s.trim()) return '';
   s = s.trim();
@@ -599,8 +592,8 @@ function formatarPeriodoAgenda(periodo) {
 }
 
 function htmlCamposFicha(campos) {
-  const linhas = campos.filter(([, valor]) => valor).map(([rotulo, valor]) =>
-    `<div><dt>${rotulo}</dt><dd>${esc(valor)}</dd></div>`
+  const linhas = campos.filter(([, valor]) => valor).map(([rotulo, valor, classe]) =>
+    `<div><dt>${rotulo}</dt><dd${classe ? ` class="${classe}"` : ''}>${esc(valor)}</dd></div>`
   ).join('');
   return linhas ? `<dl class="ficha-campos">${linhas}</dl>` : '';
 }
@@ -653,13 +646,16 @@ function abrirModal(o) {
   document.getElementById('modalTitulo').textContent = o.nome;
 
   const participacao = classificarParticipacao(o.inscricao);
-  const comoParticipar = participacao === 'inscricao' ? inscricaoLabel(o.inscricao).replace(/^[^\p{L}]+/u, '') : '';
-  let body = htmlCamposFicha([['Público-alvo', o.publico], ['Organização', o.organizacao], ['Como participar', comoParticipar]]);
-  if (participacao === 'convite') {
-    body += '<p class="ficha-participacao portal-convite">Participação por convite</p>';
-  } else if (participacao === 'indefinida') {
+  const comoParticipar = o.inscricao?.trim() ? o.inscricao : '';
+  let body = htmlCamposFicha([
+    ['Público-alvo', o.publico], ['Organização', o.organizacao],
+    ['Como participar', comoParticipar, 'ficha-forma-inscricao']
+  ]);
+  if (!comoParticipar) {
     body += '<p class="ficha-participacao">Forma de participação a verificar</p>';
-  } else if (!o._inscricao.dIni && !o._inscricao.dFim) {
+  } else if (participacao === 'convite') {
+    body += '<p class="ficha-participacao portal-convite">Participação por convite</p>';
+  } else if (participacao === 'inscricao' && !o._inscricao.dIni && !o._inscricao.dFim) {
     body += '<p class="ficha-participacao">Datas de inscrição ainda não divulgadas</p>';
   }
   body += '<section class="modal-section" id="fichaCronograma" aria-label="Datas oficiais"></section>';
@@ -708,7 +704,7 @@ let modalOlimpiadaAtual = null;
 function mostrarDetalheOlimpiada() {
   const o = modalOlimpiadaAtual;
   if (!o) return;
-  let html = `<div class="modal-detalhe-texto">${parseTextoDetalhe(o.detalhes)}</div>`;
+  let html = `<div class="modal-detalhe-texto">${parseTextoDetalhe(o.detalhes, 3)}</div>`;
   html += `<button type="button" class="modal-voltar-btn" onclick="voltarDoDetalhe()"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Voltar</button>`;
 
   document.getElementById('modalBody').innerHTML = html;
@@ -1450,8 +1446,8 @@ function abrirModalTrilha(t) {
   }
   body += `</div>`;
 
-  if (t.oQueE) body += `<div class="modal-section"><div class="modal-section-title">O que é?</div><div class="modal-detalhe-texto">${parseTextoDetalhe(t.oQueE)}</div></div>`;
-  if (t.comoChegarLa) body += `<div class="modal-section"><div class="modal-section-title">Como chegar lá?</div><div class="modal-detalhe-texto">${parseTextoDetalhe(t.comoChegarLa)}</div></div>`;
+  if (t.oQueE) body += `<div class="modal-section"><h3 class="modal-section-title">O que é?</h3><div class="modal-detalhe-texto">${parseTextoDetalhe(t.oQueE)}</div></div>`;
+  if (t.comoChegarLa) body += `<div class="modal-section"><h3 class="modal-section-title">Como chegar lá?</h3><div class="modal-detalhe-texto">${parseTextoDetalhe(t.comoChegarLa)}</div></div>`;
 
   body += htmlLinksFicha(t);
 
@@ -1917,8 +1913,8 @@ function abrirEventoAgenda(evento) {
   ];
   const corpo = document.getElementById('modalBody');
   corpo.innerHTML = htmlCamposFicha(campos) + htmlLinksFicha({
-    site: evento.site || ficha?.site,
-    instagram: evento.instagram || ficha?.instagram,
+    site: urlFicha(evento.site) || ficha?.site,
+    instagram: urlFicha(evento.instagram) || ficha?.instagram,
     regulamento: ficha?.regulamento
   }, true);
   if (ficha) {

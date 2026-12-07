@@ -478,12 +478,12 @@
       box-shadow: var(--shadow); text-align: left; color: var(--text); cursor: pointer;
       font-family: var(--font-body); transition: border-color .18s, box-shadow .18s;
     }
-    .inicio-card-futuro { background: var(--bg); border-style: dashed; box-shadow: none; cursor: default; }
-    .inicio-card-futuro-cabecalho { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-    .inicio-card-futuro .inicio-card-icon { color: var(--dourado-texto); background: var(--dourado-lt); }
+    .inicio-card-futuro { background: var(--bg); box-shadow: none; cursor: default; }
+    .inicio-card-futuro .inicio-card-icon { color: var(--verde); background: transparent; }
+    .inicio-card-futuro .inicio-card-title { font-size: clamp(1.08rem, 1.65vw, 1.38rem); }
     .inicio-card-status {
-      padding: 3px 8px; border-radius: 999px; color: var(--dourado-texto);
-      background: var(--dourado-lt); font-size: .72rem; font-weight: 750; white-space: nowrap;
+      grid-column: 2; justify-self: start; padding: 3px 8px; border-radius: 999px;
+      color: var(--dourado-texto); background: var(--dourado-lt); font-size: .8rem; font-weight: 750;
     }
     button.inicio-card:not(:disabled):hover { border-color: var(--controle); box-shadow: var(--shadow-hv); }
     .inicio-card-icon {
@@ -946,14 +946,7 @@
        sobre etapas/níveis/regras) dentro do mesmo modal, substituindo seu
        conteúdo em vez de empilhar um segundo overlay (mantém o mesmo
        foco/inert já existente, sem duplicar a lógica de acessibilidade). */
-    .modal-detalhes-btn {
-      width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 11px 16px; border-radius: var(--r-sm); font-size: .85rem; font-weight: 700;
-      background: var(--bg); color: var(--modal-color); border: 1.5px dashed var(--border);
-      cursor: pointer; transition: all .18s; font-family: inherit;
-    }
-    .modal-detalhes-btn:hover { border-color: var(--modal-color); border-style: solid; }
-    .modal-detalhes-btn svg { width: 16px; height: 16px; }
+    .modal-detalhes-btn { width: 100%; }
 
     /* Box de detalhamento: logomarca opcional + texto corrido formatado
        (parseTextoDetalhe) + botão de voltar ao conteúdo original do modal. */
@@ -972,11 +965,11 @@
     }
     .modal-detalhe-texto p { margin: 0 0 12px; }
     .modal-detalhe-texto p:last-child { margin-bottom: 0; }
-    .modal-detalhe-texto h4 {
+    .modal-detalhe-texto :is(h3, h4) {
       font-family: var(--font-display); font-size: .92rem; font-weight: 700;
       color: var(--modal-color); margin: 18px 0 8px;
     }
-    .modal-detalhe-texto h4:first-child { margin-top: 0; }
+    .modal-detalhe-texto :is(h3, h4):first-child { margin-top: 0; }
     .modal-detalhe-texto ul { margin: 0 0 12px; padding-left: 1.2em; }
     .modal-detalhe-texto li { margin-bottom: 4px; }
     .modal-voltar-btn {
@@ -1096,7 +1089,7 @@
     .modal-header h2, .pm-titulo { font-size: clamp(1.2rem, 2.4vw, 1.65rem); }
     .modal-badge, .pm-badge { color: var(--text); }
     .modal-close, .pm-close { width: 42px; height: 42px; background: var(--surface); }
-    .modal-link-btn, .modal-detalhes-btn { min-height: 42px; }
+    .modal-link-btn { min-height: 42px; }
     .trilha-etapa-texto { background: var(--bg); border-radius: var(--r-sm); padding: 8px 10px; }
     @media (max-width: 560px) {
       .section-heading { margin-bottom: 13px; }
@@ -1205,6 +1198,7 @@
 }
 .ficha-campos dt { font-weight: 700; color: var(--text-soft); }
 .ficha-campos dd { margin: 0; }
+.ficha-forma-inscricao { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ficha-grupo h4 {
   display: flex; gap: 10px; align-items: center; margin: 8px 0 3px;
   font: 650 1rem/1.3 var(--font-display); color: var(--tipo-cor);
@@ -1225,21 +1219,20 @@
     .ficha-acao:hover { border-color: var(--verde); background: var(--verde-bg); }
     .ficha-acao svg { width: 16px; height: 16px; flex-shrink: 0; }
 .ficha-acao:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
-.ficha-acao.modal-detalhes-btn { margin: 0; }
-.ficha-acoes-tematicas .ficha-acao:hover {
+.ficha-acoes-tematicas .ficha-acao:not(.ficha-acao-principal):is(:hover, :focus-visible) {
   border-color: var(--modal-color);
-  background: color-mix(in srgb, var(--modal-color) 13%, white);
+  background: color-mix(in srgb, var(--modal-color) 17%, white);
 }
 .ficha-acoes-tematicas .ficha-acao:focus-visible,
 .ficha-acao.ficha-acao-principal:focus-visible { outline-color: var(--modal-color); }
 .ficha-acao.ficha-acao-principal {
-  border-color: var(--modal-color);
-  background: var(--modal-color);
+  --ficha-acao-fundo: color-mix(in srgb, var(--modal-color) 82%, black);
+  border-color: var(--ficha-acao-fundo);
+  background: var(--ficha-acao-fundo);
   color: white;
 }
 .ficha-acao.ficha-acao-principal:hover {
-  border-color: var(--modal-color);
-  background: color-mix(in srgb, var(--modal-color) 85%, black);
+  --ficha-acao-fundo: color-mix(in srgb, var(--modal-color) 68%, black);
 }
 .ficha-aviso { color: var(--text-soft); font-size: .83rem; }
 @media (max-width: 480px) {
