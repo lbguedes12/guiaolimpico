@@ -1370,7 +1370,7 @@
 .faixa-busca :is(#sortWrap, #areaDropdownWrap, #calAreaWrap, .filtro-publico) {
   border-inline-start: 1px solid var(--border);
 }
-:is(#secaoOlimpiadas, #secaoCalendario) .faixa-busca :is(.search-wrap:focus-within, .sort-btn:hover, .area-dropdown-btn:hover, [aria-expanded="true"], .sort-btn.ativo, .area-dropdown-btn.ativo) {
+:is(#secaoOlimpiadas, #secaoCalendario) .faixa-busca :is(.search-wrap:hover, .search-wrap:focus-within, .sort-btn:hover, .area-dropdown-btn:hover, [aria-expanded="true"], .sort-btn.ativo, .area-dropdown-btn.ativo) {
   background: var(--verde-bg);
 }
 .faixa-busca :is(.sort-btn, .area-dropdown-btn) > svg { flex: 0 0 auto; }
