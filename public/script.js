@@ -106,7 +106,7 @@ function criarFocusTrap(containerEl) {
     const focaveis = containerEl.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
     if (!focaveis.length) return;
     const primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
-    if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+    if (e.shiftKey && (document.activeElement === primeiro || document.activeElement.id === 'modalTitulo')) { e.preventDefault(); ultimo.focus(); }
     else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
   });
 }
@@ -635,7 +635,7 @@ function htmlLinksFicha(item, tematico = false) {
   return acoes ? `<div class="${classe}">${acoes}</div>` : '';
 }
 
-function abrirModal(o) {
+function abrirModal(o, origem) {
   const overlay = document.getElementById('modalOverlay');
   const modal = document.getElementById('modal');
   overlay.style.setProperty('--modal-color', fichaArea(o.area).cor);
@@ -667,7 +667,7 @@ function abrirModal(o) {
   modalBodyOriginal = body;
   modalOlimpiadaAtual = o;
   document.getElementById('modalBody').innerHTML = body;
-  abrirPainelLateral();
+  abrirPainelLateral(origem);
   atualizarCronogramaFicha();
   if (!calendarioCarregado) carregarCalendario().then(atualizarCronogramaFicha);
 }
@@ -708,18 +708,11 @@ function mostrarDetalheOlimpiada() {
   html += `<button type="button" class="modal-voltar-btn" onclick="voltarDoDetalhe()"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Voltar</button>`;
 
   document.getElementById('modalBody').innerHTML = html;
-  // O container que rola é o .modal (overflow-y no CSS), não o modalBody —
-  // ao trocar o conteúdo, sem isto o scroll ficava na posição do conteúdo
-  // anterior (perto do fim, junto ao botão "Voltar"), então o texto novo
-  // já aparecia cortado ali embaixo em vez de começar do topo.
   document.getElementById('modal').scrollTop = 0;
-  // O botão "Voltar" substitui o botão fechar como próximo destino natural
-  // do foco — mantém a navegação por teclado dentro do modal previsível.
-  // preventScroll é essencial aqui: o botão Voltar fica no FIM do conteúdo
-  // novo, então sem essa opção o próprio .focus() rola o modal de volta
-  // para baixo automaticamente (comportamento padrão do navegador ao focar
-  // um elemento fora da área visível), desfazendo o scrollTop = 0 acima.
-  document.querySelector('.modal-voltar-btn').focus({ preventScroll: true });
+  const detalhes = document.querySelector('.modal-detalhe-texto');
+  const inicio = detalhes.querySelector('h3, p, li') || detalhes;
+  inicio.tabIndex = -1;
+  inicio.focus({ preventScroll: true });
 }
 
 /* Restaura o conteúdo original do modal (informações gerais da olimpíada),
@@ -727,19 +720,25 @@ function mostrarDetalheOlimpiada() {
 function voltarDoDetalhe() {
   document.getElementById('modalBody').innerHTML = modalBodyOriginal;
   atualizarCronogramaFicha();
-  document.getElementById('modal').scrollTop = 0;
-  // preventScroll pelo mesmo motivo de mostrarDetalheOlimpiada() acima —
-  // o botão "Mais informações" pode estar mais abaixo no conteúdo restaurado.
-  document.querySelector('.modal-detalhes-btn')?.focus({ preventScroll: true });
+  document.querySelector('.modal-detalhes-btn')?.focus();
 }
 
-function abrirPainelLateral() {
+const fundoPainel = document.querySelectorAll('body > :is(header, .page-nav, main, footer, .atalho-conteudo, .back-top, .toast)');
+
+function podeReceberFoco(elemento) {
+  return elemento?.isConnected && elemento.getClientRects().length > 0 &&
+    !elemento.closest('[inert]') && !elemento.matches(':disabled') &&
+    getComputedStyle(elemento).visibility === 'visible';
+}
+
+function abrirPainelLateral(origem = document.activeElement) {
   const overlay = document.getElementById('modalOverlay');
-  if (!overlay.classList.contains('aberto')) ultimoFocoModal = document.activeElement;
+  if (!overlay.classList.contains('aberto')) ultimoFocoModal = origem;
   overlay.inert = false;
   overlay.classList.add('aberto');
   document.body.style.overflow = 'hidden';
-  document.getElementById('modalFechar').focus();
+  document.getElementById('modalTitulo').focus({ preventScroll: true });
+  fundoPainel.forEach(elemento => { elemento.inert = true; });
 }
 
 function fecharModal() {
@@ -748,7 +747,9 @@ function fecharModal() {
   overlay.classList.remove('aberto');
   overlay.inert = true;
   document.body.style.overflow = '';
-  if (ultimoFocoModal?.isConnected) ultimoFocoModal.focus();
+  fundoPainel.forEach(elemento => { elemento.inert = false; });
+  const destino = podeReceberFoco(ultimoFocoModal) ? ultimoFocoModal : document.querySelector('.page-section.ativa');
+  destino?.focus();
   ultimoFocoModal = null;
 }
 document.getElementById('modalFechar').addEventListener('click', fecharModal);
@@ -819,14 +820,14 @@ function renderCards(lista) {
    consistente nos dois lugares. */
 document.getElementById('grid').addEventListener('click', e => {
   const card = e.target.closest('.card');
-  if (card) abrirModal(TODOS[+card.dataset.idx]);
+  if (card) abrirModal(TODOS[+card.dataset.idx], card);
 });
 document.getElementById('grid').addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   const card = e.target.closest('.card');
   if (!card) return;
   e.preventDefault();
-  abrirModal(TODOS[+card.dataset.idx]);
+  abrirModal(TODOS[+card.dataset.idx], card);
 });
 
 /* BACK TO TOP */
@@ -869,7 +870,7 @@ atalhoConteudo.addEventListener('click', evento => {
   secao.scrollIntoView({ block: 'start' });
 });
 
-function trocarAba(aba, registrar = true) {
+function trocarAba(aba, registrar = true, restaurarFoco = false) {
   seletores.forEach(seletor => seletor.abrir(false));
   if (aba !== 'olimpiadas') document.getElementById('toast').classList.remove('visivel');
   if (aba === 'resultados') aba = 'calendario';
@@ -877,6 +878,9 @@ function trocarAba(aba, registrar = true) {
   const selecionada = ABA_TAB_ID[aba] ? document.getElementById(ABA_TAB_ID[aba]) : null;
   const idSecao = selecionada?.getAttribute('aria-controls') || 'secaoInicio';
   const secaoAtual = document.getElementById(idSecao);
+  const mudouSecao = !secaoAtual.classList.contains('ativa');
+  if (mudouSecao) fecharModal();
+  const focoAnterior = document.activeElement;
   document.title = selecionada
     ? secaoAtual.querySelector('h1').textContent.trim() + ' | Guia Olímpico'
     : tituloInicio;
@@ -893,6 +897,9 @@ function trocarAba(aba, registrar = true) {
   if (registrar && location.hash !== '#' + aba) history.pushState(null, '', '#' + aba);
   const foco = selecionada || document.querySelector('.inicio-card');
   if (registrar) foco?.focus({ preventScroll: true });
+  else if (restaurarFoco && mudouSecao && (focoAnterior === document.body || !podeReceberFoco(focoAnterior))) {
+    (selecionada || secaoAtual).focus({ preventScroll: true });
+  }
   scrollSuave({ top: 0 });
   atualizarDataDoPainel();
   if (aba === 'olimpiadas') carregarOlimpiadas();
@@ -902,10 +909,10 @@ function trocarAba(aba, registrar = true) {
   if (aba === 'galeria') document.dispatchEvent(new Event('guia:galeria'));
 }
 
-function abrirAbaDaURL() {
-  trocarAba(location.hash.slice(1) || 'inicio', false);
+function abrirAbaDaURL(restaurarFoco = false) {
+  trocarAba(location.hash.slice(1) || 'inicio', false, restaurarFoco);
 }
-window.addEventListener('popstate', abrirAbaDaURL);
+window.addEventListener('popstate', () => abrirAbaDaURL(true));
 document.querySelector('.rodape-guia').addEventListener('click', evento => {
   const link = evento.target.closest('a[href^="#"]');
   if (!link || evento.button || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
@@ -1249,7 +1256,7 @@ function renderVagas(lista) {
    com um conteúdo diferente dependendo de quem o abriu. fecharModal(),
    o focus trap e os listeners de Escape/clique-fora já existentes cobrem
    este modal também, sem precisar de nenhuma duplicação de DOM. */
-function abrirModalVaga(v) {
+function abrirModalVaga(v, origem) {
   const overlay = document.getElementById('modalOverlay');
   const modal   = document.getElementById('modal');
   const status  = v._status;
@@ -1304,19 +1311,19 @@ function abrirModalVaga(v) {
   body += htmlLinksFicha(mesmoLink ? { ...v, site: '' } : v);
 
   document.getElementById('modalBody').innerHTML = body;
-  abrirPainelLateral();
+  abrirPainelLateral(origem);
 }
 
 document.getElementById('gridVagas').addEventListener('click', e => {
   const card = e.target.closest('.card');
-  if (card) abrirModalVaga(VAGAS_TODAS[+card.dataset.idx]);
+  if (card) abrirModalVaga(VAGAS_TODAS[+card.dataset.idx], card);
 });
 document.getElementById('gridVagas').addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   const card = e.target.closest('.card');
   if (!card) return;
   e.preventDefault();
-  abrirModalVaga(VAGAS_TODAS[+card.dataset.idx]);
+  abrirModalVaga(VAGAS_TODAS[+card.dataset.idx], card);
 });
 
 /* ===== TRILHAS INTERNACIONAIS (Projeto 1) =====
@@ -1398,7 +1405,7 @@ function renderTrilhas(lista) {
    do Projeto 2, mas exibidos direto (sem um botão "Mais informações" na
    frente) porque aqui a olimpíada internacional já É o assunto principal
    do card — não existe uma "visão resumida" separada para esconder atrás. */
-function abrirModalTrilha(t) {
+function abrirModalTrilha(t, origem) {
   const overlay = document.getElementById('modalOverlay');
   const modal   = document.getElementById('modal');
   const corTrilha = 'var(--roxo-trilhas)';
@@ -1452,19 +1459,19 @@ function abrirModalTrilha(t) {
   body += htmlLinksFicha(t);
 
   document.getElementById('modalBody').innerHTML = body;
-  abrirPainelLateral();
+  abrirPainelLateral(origem);
 }
 
 document.getElementById('gridTrilhas').addEventListener('click', e => {
   const card = e.target.closest('.card');
-  if (card) abrirModalTrilha(TRILHAS_TODAS[+card.dataset.idx]);
+  if (card) abrirModalTrilha(TRILHAS_TODAS[+card.dataset.idx], card);
 });
 document.getElementById('gridTrilhas').addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   const card = e.target.closest('.card');
   if (!card) return;
   e.preventDefault();
-  abrirModalTrilha(TRILHAS_TODAS[+card.dataset.idx]);
+  abrirModalTrilha(TRILHAS_TODAS[+card.dataset.idx], card);
 });
 
 const secoesEmCarga = new Set();
@@ -1892,7 +1899,7 @@ CAL_EL.Fontes.addEventListener('click', e => {
     if (document.activeElement === document.body) CAL_EL.Busca.focus({ preventScroll: true });
   });
 });
-function abrirEventoAgenda(evento) {
+function abrirEventoAgenda(evento, origem) {
   const overlay = document.getElementById('modalOverlay');
   const painel = document.getElementById('modal');
   const tipo = TIPOS_CALENDARIO[evento._tipo];
@@ -1925,11 +1932,11 @@ function abrirEventoAgenda(evento) {
     botao.addEventListener('click', () => abrirModal(ficha));
     corpo.append(botao);
   }
-  abrirPainelLateral();
+  abrirPainelLateral(origem);
 }
 CAL_EL.Body.addEventListener('click', e => {
   const card = e.target.closest('[data-evento-agenda]');
-  if (card) abrirEventoAgenda(agendaNaTela[Number(card.dataset.eventoAgenda)]);
+  if (card) abrirEventoAgenda(agendaNaTela[Number(card.dataset.eventoAgenda)], card);
 });
 
 function carregarCalendario(forcar = false) {
