@@ -11,9 +11,9 @@ const instrucaoEdicao = () => lista.size ? 'Escolha uma Olimpíada e o ano da ed
 const lista = new Map();
 let olimpiada, edicao, consulta, pagina;
 let carregado = false;
-let carregando = false;
 let modo = 'edicao';
 let leitura = 0;
+let requisicao;
 
 function elemento(tag, material = '', classe = '') {
   const el = document.createElement(tag);
@@ -23,11 +23,22 @@ function elemento(tag, material = '', classe = '') {
 }
 
 async function api(rota, dados) {
-  const r = await fetch('/api/public/galeria/' + rota, dados ? {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados)
-  } : {});
-  if (!r.ok) throw new Error('Não foi possível carregar os resultados.');
-  return r.json();
+  const controller = new AbortController();
+  requisicao = controller;
+  const prazo = setTimeout(() => controller.abort(new DOMException('Tempo de conexão esgotado', 'TimeoutError')), 10000);
+  try {
+    const r = await fetch('/api/public/galeria/' + rota, {
+      signal: controller.signal,
+      ...(dados && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) })
+    });
+    if (!r.ok) throw new Error('Não foi possível carregar os resultados.');
+    return await r.json();
+  } catch (erro) {
+    throw controller.signal.reason ?? erro;
+  } finally {
+    clearTimeout(prazo);
+    if (requisicao === controller) requisicao = null;
+  }
 }
 
 function botao(prefixo) {
@@ -49,27 +60,35 @@ function preencher(prefixo, opcoes, escolhido, inicial) {
   marcarOpcao(menu, 'id', String(escolhido));
 }
 
+function novaLeitura() {
+  requisicao?.abort();
+  requisicao = null;
+  return ++leitura;
+}
+
 function prepararTela(mensagem) {
   status.textContent = mensagem;
   tentar.hidden = true;
   mais.hidden = true;
   saida.replaceChildren();
-  return ++leitura;
+  return novaLeitura();
 }
 
-function falha(token, acao) {
-  if (token !== leitura) return;
-  status.textContent = 'Não foi possível carregar a Galeria. Tente novamente em instantes.';
+function falha(token, erro, acao) {
+  if (token !== leitura || erro?.name === 'AbortError') return;
+  status.textContent = erro?.name === 'TimeoutError'
+    ? 'A Galeria demorou para responder. Tente novamente.'
+    : 'Não foi possível carregar a Galeria. Tente novamente em instantes.';
   tentar.onclick = acao;
   tentar.hidden = false;
 }
 
 async function carregarCatalogo() {
-  if (carregado || carregando || modo !== 'edicao') return;
-  carregando = true;
-  prepararTela('Carregando edições…');
+  if (carregado || requisicao || modo !== 'edicao') return;
+  const token = prepararTela('Carregando edições…');
   try {
     const rows = await api('catalogo');
+    if (token !== leitura) return;
     for (const row of rows) {
       if (!lista.has(row.id)) lista.set(row.id, { id: row.id, rotulo: row.nome, anos: [] });
       lista.get(row.id).anos.push({ id: row.edicao, rotulo: String(row.ano) });
@@ -77,10 +96,8 @@ async function carregarCatalogo() {
     carregado = true;
     preencher('galeriaOlimpiada', [...lista.values()], olimpiada?.id, 'Selecionar Olimpíada');
     if (modo === 'edicao' && !olimpiada) status.textContent = instrucaoEdicao();
-  } catch {
-    if (modo === 'edicao') falha(leitura, carregarCatalogo);
-  } finally {
-    carregando = false;
+  } catch (erro) {
+    falha(token, erro, carregarCatalogo);
   }
 }
 
@@ -129,8 +146,8 @@ async function carregarEdicao() {
     if (token !== leitura) return;
     status.textContent = rows.length ? rows.length + (rows.length === 1 ? ' premiação' : ' premiações') : 'Ainda não há resultados publicados para esta edição.';
     if (rows.length) renderEdicao(rows);
-  } catch {
-    falha(token, carregarEdicao);
+  } catch (erro) {
+    falha(token, erro, carregarEdicao);
   }
 }
 
@@ -151,7 +168,7 @@ seletores.push(
 );
 
 async function buscar(adicionar = false) {
-  const token = adicionar ? ++leitura : prepararTela('Pesquisando premiações…');
+  const token = adicionar ? novaLeitura() : prepararTela('Pesquisando premiações…');
   if (adicionar) mais.disabled = true;
   tentar.hidden = true;
   try {
@@ -175,10 +192,10 @@ async function buscar(adicionar = false) {
     pagina = proximo;
     if (adicionar && !pagina) status.focus();
     mais.hidden = !pagina;
-  } catch {
-    falha(token, () => buscar(adicionar));
+  } catch (erro) {
+    falha(token, erro, () => buscar(adicionar));
   } finally {
-    mais.disabled = false;
+    if (token === leitura) mais.disabled = false;
   }
 }
 

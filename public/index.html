@@ -95,6 +95,7 @@
 </nav>
 
 <!-- TELA INICIAL (landing page) -->
+<main>
 <div class="page-section ativa" id="secaoInicio" tabindex="-1" role="region" aria-label="Tela inicial">
   <div class="inicio-page">
     <div class="inicio-hero">
@@ -253,12 +254,12 @@
   </div>
 </div>
 
-<main class="main">
+<div class="main">
   <div class="stats-bar"><span id="statsTexto" aria-live="polite">Carregando…</span></div>
   <div class="grid" id="grid" aria-live="polite">
     <div class="estado"><div class="spinner"></div><h2>Carregando olimpíadas…</h2><p>Buscando dados do painel</p></div>
   </div>
-</main>
+</div>
 
 </div><!-- /secaoOlimpiadas -->
 
@@ -364,7 +365,7 @@
 <!-- ABA 4: VAGAS OLÍMPICAS -->
 <div class="page-section" id="secaoVagas" tabindex="-1" role="tabpanel" aria-labelledby="tabVagas"
      data-descricao="Conheça universidades que oferecem ingresso por premiações em olimpíadas do conhecimento.">
-  <main class="main">
+  <div class="main">
     <div class="section-heading"><h1>Vagas Olímpicas</h1></div>
     <div class="tab-intro">
       <h2>O que são as Vagas Olímpicas?</h2>
@@ -376,13 +377,13 @@
       <div class="estado"><div class="spinner"></div><h2>Carregando vagas olímpicas…</h2><p>Buscando dados do painel</p></div>
     </div>
 
-  </main>
+  </div>
 </div><!-- /secaoVagas -->
 
 <!-- ABA 5: TRILHAS INTERNACIONAIS -->
 <div class="page-section" id="secaoTrilhas" tabindex="-1" role="tabpanel" aria-labelledby="tabTrilhas"
      data-descricao="Conheça as etapas e os critérios para representar o Brasil em olimpíadas internacionais.">
-  <main class="main">
+  <div class="main">
     <div class="section-heading"><h1>Trilhas Internacionais</h1></div>
     <div class="tab-intro">
       <h2>O que são as Trilhas Internacionais?</h2>
@@ -395,12 +396,12 @@
       <div class="estado"><div class="spinner"></div><h2>Carregando trilhas internacionais…</h2><p>Buscando dados do painel</p></div>
     </div>
 
-  </main>
+  </div>
 </div><!-- /secaoTrilhas -->
 
 <div class="page-section" id="secaoGaleria" tabindex="-1" role="tabpanel" aria-labelledby="tabGaleria"
      data-descricao="Conheça estudantes de Brasília que conquistaram medalhas e menções honrosas nas olimpíadas do conhecimento.">
-  <main class="main galeria-pagina">
+  <div class="main galeria-pagina">
     <div class="section-heading"><h1>Galeria de Honra</h1></div>
     <div class="tab-intro galeria-hero">
       <div class="galeria-abertura">
@@ -451,18 +452,19 @@
     <button type="button" class="chip" id="galeriaTentar" hidden>Tentar novamente</button>
     <div id="galeriaResultados"></div>
     <button type="button" class="chip" id="galeriaMais" hidden>Mostrar mais resultados</button>
-  </main>
+  </div>
 </div>
 
 <!-- MODAL DE RESULTADO -->
 
 
+</main>
 <div class="modal-overlay painel-lateral" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" inert>
   <div class="modal" id="modal">
     <div class="modal-header">
       <div class="modal-header-left">
         <span class="modal-badge" id="modalBadge"></span>
-        <h2 id="modalTitulo"></h2>
+        <h2 id="modalTitulo" tabindex="-1"></h2>
       </div>
       <button class="modal-close" id="modalFechar" aria-label="Fechar">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
