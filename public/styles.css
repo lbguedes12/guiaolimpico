@@ -60,7 +60,7 @@
     .chip:focus-visible, .sort-btn:focus-visible, .sort-option:focus-visible,
     .area-dropdown-btn:focus-visible, .area-dropdown-option:focus-visible,
     .page-tab:focus-visible, .cal-nav-arrow:focus-visible,
-    .cal-chip-feminina:focus-visible, .chip-feminina:focus-visible,
+    .chip-feminina:focus-visible,
     .modal-close:focus-visible,
     .cal-dia:focus-visible, .cal-ver-mes:focus-visible, .cal-atalhos select:focus-visible,
     .back-top:focus-visible, .modal-link-btn:focus-visible,
@@ -558,10 +558,6 @@
     /* ===== CALENDÁRIO DE PROVAS ===== */
     .cal-page { max-width: var(--largura); margin: 0 auto; padding: var(--espaco-secao) var(--gutter) 52px; }
 
-    .cal-toolbar {
-      display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
-      margin-bottom: 24px;
-    }
     .cal-search {
       width: 100%; padding: 9px 12px 9px 34px; border: 1.5px solid var(--border);
       border-radius: var(--r-sm); font-size: .88rem; font-family: inherit;
@@ -617,7 +613,6 @@
     .cal-dia.hoje .cal-dia-num { color: var(--dourado-rico); font-weight: 800; }
     .cal-dia-pontos { display: flex; align-items: center; justify-content: center; gap: 3px; height: 6px; }
     .cal-dia-ponto { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .cal-dia-mais { font-size: .55rem; font-weight: 700; color: var(--text-soft); line-height: 1; }
 
     @media (max-width: 700px) {
       .cal-grade-semana span { font-size: .56rem; }
@@ -637,17 +632,6 @@
       .cal-dia-ponto { width: 8px; height: 8px; }
     }
 
-    /* Filtro de olimpíadas femininas no calendário */
-    .cal-filter-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-    .cal-chip-feminina {
-      padding: 6px 14px; border-radius: var(--r-full); font-size: .78rem; font-weight: 600;
-      border: 1.5px solid #fbb6ce; cursor: pointer; transition: all .18s;
-      background: var(--rosa-bg); color: var(--rosa); font-family: inherit; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 5px;
-    }
-    .cal-chip-feminina:hover { background: #fce7f3; border-color: #f472b6; }
-    .cal-chip-feminina.ativo { background: var(--rosa); color: #fff; border-color: var(--rosa); }
-
     /* Lista de eventos do calendário */
     .prova-list { display: flex; flex-direction: column; gap: 10px; }
 
@@ -658,10 +642,6 @@
       border: 1.5px dashed var(--border); font-size: .9rem;
     }
     .cal-empty .icon { font-size: 2.4rem; display: block; margin-bottom: 12px; }
-
-    @media (max-width: 700px) {
-      .cal-toolbar { flex-direction: column; align-items: stretch; }
-    }
 
     /* ===== VAGAS OLÍMPICAS ===== */
     /* Painel introdutório compartilhado por Vagas e Trilhas. */
@@ -807,10 +787,9 @@
 /* Tipos de evento do calendário integrado. As cores acompanham rótulos de texto. */
 .cal-layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: start; gap: clamp(16px, 2.8vw, 32px); }
 .cal-layout .cal-grade-wrap { max-width: none; margin: 0; padding: clamp(10px, 2vw, 22px); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow); }
-.cal-mes-titulo, .cal-agenda > h2 { font: 650 clamp(1.25rem, 2vw, 1.85rem)/1.16 var(--font-display); color: var(--verde-escuro); }
+.cal-mes-titulo { font: 650 clamp(1.25rem, 2vw, 1.85rem)/1.16 var(--font-display); color: var(--verde-escuro); }
 .cal-mes-titulo { text-align: center; }
 .cal-agenda { min-width: 0; }
-.cal-agenda > h2 { margin: 5px 0 8px; }
 .cal-layout .cal-dia { aspect-ratio: auto; min-height: clamp(39px, 4.1vw, 56px); background: var(--bg); border-radius: 10px; }
 .cal-layout .cal-dia.vazio { background: transparent; }
 .cal-layout .cal-dia.selecionado { background: var(--verde-bg); }
@@ -823,20 +802,8 @@
 .cal-atalhos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
 .cal-atalhos .chip, .cal-atalhos select { min-height: 36px; }
 .cal-atalhos select { max-width: 100%; padding: 5px 12px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; font-size: .8rem; }
-.cal-tipos .chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 38px; background: var(--surface); }
-.cal-tipos .chip[aria-pressed="true"] { background: var(--verde-bg); color: var(--verde-escuro); border-color: var(--verde); font-weight: 750; }
-.cal-tipo-ponto { width: .58rem; height: .58rem; border-radius: 50%; background: var(--tipo-cor); flex: none; }
-.cal-tipos [data-tipo="inscricao"] { --tipo-cor: var(--cal-inscricao); }
-.cal-tipos [data-tipo="prova"] { --tipo-cor: var(--cal-prova); }
-.cal-tipos [data-tipo="resultado"] { --tipo-cor: var(--cal-resultado); }
-.cal-tipos [data-tipo="etapa"] { --tipo-cor: var(--tom-tecnologia); }
-.cal-tipos [data-tipo="outro"] { --tipo-cor: var(--dourado-rico); }
-.cal-tipo-tag { color: var(--pc); background: color-mix(in srgb, var(--pc) 11%, white); font-weight: 700; }
 .cal-fontes:not(:empty) { margin-bottom: 16px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: .85rem; }
 .cal-fontes .chip { margin-top: 8px; }
-.cal-chip-feminina:disabled { opacity: .55; cursor: default; }
-.cal-pendentes { margin-top: 6px; }
-.cal-pendentes summary { padding: 9px 0; color: var(--text); font-weight: 650; cursor: pointer; }
 #calStats { scroll-margin-top: 75px; }
 #calIrLista { display: none; align-self: flex-start; min-height: 36px; }
 #calIrLista:disabled { visibility: hidden; }
@@ -846,9 +813,7 @@
   #calIrLista { display: inline-flex; align-items: center; }
 }
 @media (max-width: 560px) {
-  .cal-tipos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cal-tipos .chip { justify-content: center; }
-  .cal-tipos .chip, .cal-chip-feminina, .cal-atalhos .chip, .cal-atalhos select { min-height: 44px; }
+  .cal-atalhos .chip, .cal-atalhos select { min-height: 44px; }
   .cal-layout .cal-dia { min-height: 37px; }
 }
 
@@ -862,14 +827,10 @@
     .section-heading p { margin: 8px 0 0 clamp(13px, calc(1.5vw + 3px), 21px); color: var(--text-soft); font-size: .94rem; line-height: 1.5; max-width: 66ch; }
     .main.section-heading { padding-bottom: 0; }
     #secaoOlimpiadas .controls + .main { padding-top: clamp(16px, 2vw, 25px); }
-    .cal-controls, .controls-inner {
+    .controls-inner {
       padding: clamp(9px, 1.5vw, 14px); border: 1px solid var(--border);
       border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow);
     }
-    .cal-controls { margin-bottom: 16px; }
-    .cal-controls .cal-toolbar { margin-bottom: 9px; }
-    .cal-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-    .cal-filtros .cal-filter-wrap { margin: 0; }
     .filters-fixos { order: 3; width: 100%; }
     #busca, .cal-search, .sort-btn, .area-dropdown-btn, .cal-atalhos select {
       min-height: 42px; background: var(--surface); border-color: var(--controle); color: var(--text);
@@ -878,22 +839,16 @@
     #busca:focus-visible, .cal-search:focus-visible, summary:focus-visible {
       outline: 2px solid var(--verde-mid); outline-offset: 2px;
     }
-    .chip, .cal-chip-feminina { min-height: 36px; }
-    .cal-tipos [data-tipo][aria-pressed="true"] {
-      background: color-mix(in srgb, var(--tipo-cor, var(--verde)) 11%, white);
-      border-color: var(--tipo-cor, var(--verde)); color: var(--text);
-    }
+    .chip { min-height: 36px; }
     .cal-layout { gap: clamp(14px, 2vw, 23px); }
     .cal-layout .cal-grade-wrap, .cal-agenda {
       padding: var(--espaco-card); border: 1px solid var(--border);
       border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow);
     }
-    .cal-agenda > h2 { margin: 0 0 6px; }
     .cal-layout .cal-dia { border-color: var(--border); min-height: clamp(36px, 3.7vw, 53px); }
     .cal-layout .cal-dia.selecionado { border-color: var(--verde); }
     .cal-layout .cal-dia.hoje { border-color: var(--dourado); }
     .cal-layout .cal-empty { padding: 22px 10px; }
-    .cal-layout .cal-pendentes { border-top: 1px solid var(--border); }
     #gridVagas .area-badge.sigla-vaga { background: var(--dourado-lt); color: var(--dourado-texto); border-color: transparent; }
     #secaoVagas .tab-intro { background: var(--dourado-lt); border-left-color: var(--dourado); }
     #secaoTrilhas .tab-intro { background: #f2ebfd; border-left-color: var(--roxo-trilhas); }
@@ -916,8 +871,6 @@
       .sort-dropdown { left: 0; right: auto; max-width: calc(100vw - 48px); }
       .area-dropdown-btn .btn-label { overflow: hidden; text-overflow: ellipsis; }
       #busca, .cal-search { min-height: 44px; font-size: 1rem; }
-      .cal-filtros { display: grid; gap: 8px; }
-      .cal-filtros > button { justify-self: start; }
       .cal-layout .cal-agenda { padding: 12px; }
       .cal-layout .cal-grade-wrap { padding: 10px; }
     }
@@ -1086,7 +1039,6 @@
 .faixa-busca .chip-limpar svg { flex: 0 0 auto; width: 17px; height: 17px; }
 .faixa-busca .chip-limpar:disabled { opacity: .65; cursor: default; }
 .portal-marca svg { width: 20px; height: 20px; }
-.cal-filtros { align-items: start; }
 #secaoCalendario .filtro-publico .area-dropdown-btn { min-height: 42px; }
 #calBody { gap: 8px; }
 .agenda-evento {
@@ -1360,10 +1312,6 @@
     font-size: 9pt; color: var(--text); break-after: avoid-page;
   }
   .cal-impressao-resumo b { margin-right: 2pt; color: var(--tipo-cor); }
-  .cal-impressao-aviso {
-    margin: 0 0 10pt; padding: 5pt 9pt; border-left: 2pt solid var(--dourado);
-    color: var(--dourado-texto); font-size: 8.5pt; break-after: avoid-page;
-  }
   .cal-impressao-tabela { width: 100%; border-collapse: separate; border-spacing: 0; line-height: 1.3; }
   .cal-impressao-tabela thead { display: table-header-group; }
   .cal-impressao-tabela tr { break-inside: avoid; }
