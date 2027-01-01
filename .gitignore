@@ -12,3 +12,6 @@ node_modules/
 .codex/
 .npmrc
 wrangler.demo.local.jsonc
+
+# Instruções do projeto para novos clones
+!/AGENTS.md
