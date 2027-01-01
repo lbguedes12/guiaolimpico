@@ -56,12 +56,12 @@
     /* FOCO DE TECLADO — anel consistente com a marca, visível só para navegação
        via teclado (não aparece em cliques de mouse), aplicado a todo elemento
        interativo customizado do app. */
-    .card:focus-visible, .prova-card:focus-visible,
+    .card:focus-visible,
     .chip:focus-visible, .sort-btn:focus-visible, .sort-option:focus-visible,
     .area-dropdown-btn:focus-visible, .area-dropdown-option:focus-visible,
     .page-tab:focus-visible, .cal-nav-arrow:focus-visible,
     .cal-chip-feminina:focus-visible, .chip-feminina:focus-visible,
-    .modal-close:focus-visible, .pm-close:focus-visible,
+    .modal-close:focus-visible,
     .cal-dia:focus-visible, .cal-ver-mes:focus-visible, .cal-atalhos select:focus-visible,
     .back-top:focus-visible, .modal-link-btn:focus-visible,
     .inicio-card:focus-visible {
@@ -648,68 +648,8 @@
     .cal-chip-feminina:hover { background: #fce7f3; border-color: #f472b6; }
     .cal-chip-feminina.ativo { background: var(--rosa); color: #fff; border-color: var(--rosa); }
 
-    /* Cards de evento de prova */
+    /* Lista de eventos do calendário */
     .prova-list { display: flex; flex-direction: column; gap: 10px; }
-    .prova-card {
-      background: var(--surface); border-radius: var(--r-md);
-      box-shadow: var(--shadow); overflow: hidden;
-      display: flex; align-items: stretch;
-      border-left: 4px solid var(--pc, var(--verde));
-      transition: box-shadow .2s, transform .2s;
-    }
-    .prova-card:hover { box-shadow: var(--shadow-hv); transform: translateX(3px); }
-
-    /* Coluna de data */
-    .prova-date-col {
-      flex-shrink: 0; width: 72px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; padding: 14px 8px;
-      background: color-mix(in srgb, var(--pc) 10%, #fff);
-      border-right: 1px solid color-mix(in srgb, var(--pc) 18%, transparent);
-    }
-    .prova-date-col .pd-day   { font-size: 1.6rem; font-weight: 800; color: var(--pc); line-height: 1; }
-    .prova-date-col .pd-mes   { font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--pc); opacity: .75; }
-    .prova-date-col .pd-range { font-size: 1rem; font-weight: 800; color: var(--pc); text-align: center; line-height: 1.2; letter-spacing: -.01em; }
-    .prova-date-col .pd-range-label { font-size: .55rem; text-transform: uppercase; letter-spacing: .06em; color: var(--pc); opacity: .6; margin-top: 2px; }
-
-    /* Coluna de data para períodos que cruzam o mês/ano — duas datas "DD/MM"
-       empilhadas com uma seta entre elas, em vez do formato "22–25" que só
-       compartilham o mesmo mês (ver prova-date-col--cross). */
-    .prova-date-col--cross .pd-cross { font-size: .8rem; font-weight: 800; color: var(--pc); line-height: 1.15; letter-spacing: -.02em; }
-    .prova-date-col--cross .pd-cross-seta { font-size: .6rem; color: var(--pc); opacity: .55; line-height: 1; margin: 1px 0; }
-
-    /* Corpo do card */
-    .prova-info { flex: 1; min-width: 0; padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
-    .prova-nome { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--text); line-height: 1.3; word-break: break-word; overflow-wrap: break-word; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .prova-fase { font-size: .78rem; font-weight: 600; color: var(--text-soft); word-break: break-word; }
-    .prova-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-
-    .prova-tag {
-      font-size: .67rem; font-weight: 700; padding: 2px 9px; border-radius: var(--r-full);
-      white-space: normal; word-break: break-word; max-width: 100%;
-    }
-    .prova-tag.publico       { background: var(--verde-bg); color: var(--verde-mid); }
-    .prova-tag.local         { background: var(--verde-bg); color: var(--verde-mid); }
-    .prova-tag.horario       { background: var(--dourado-lt); color: #92400e; }
-    .prova-tag.futuro        { background: var(--aberta-bg); color: var(--aberta); }
-    .prova-tag.passado       { background: var(--encerrada-bg); color: var(--encerrada); }
-    .prova-tag.hoje          { background: var(--urgente-bg); color: var(--urgente); }
-    .prova-tag.breve         { background: #fef3c7; color: #92400e; }
-    .prova-tag.periodo-range { background: #ede9fe; color: #5b21b6; font-weight: 700; border: 1px solid #c4b5fd; }
-    .prova-tag.feminina      { background: var(--rosa-bg); color: var(--rosa); border: 1px solid #fbb6ce; }
-
-    /* Coluna direita — dias */
-    .prova-dias-col {
-      flex-shrink: 0; width: 64px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; padding: 12px 6px; border-left: 1px solid var(--border);
-    }
-    .prova-dias-num { font-size: 1.1rem; font-weight: 800; color: var(--text-soft); line-height: 1; text-align: center; }
-    .prova-dias-num.futuro  { color: var(--aberta); }
-    .prova-dias-num.breve   { color: #92400e; }
-    .prova-dias-num.passado { color: var(--encerrada); }
-    .prova-dias-num.hoje    { color: var(--urgente); font-size: .9rem; }
-    .prova-dias-label { font-size: .5rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-soft); text-align: center; line-height: 1.3; word-break: break-word; }
 
     /* Estado vazio */
     .cal-empty {
@@ -721,114 +661,7 @@
 
     @media (max-width: 700px) {
       .cal-toolbar { flex-direction: column; align-items: stretch; }
-      .prova-dias-col { width: 48px; padding: 10px 4px; }
-      .prova-dias-num { font-size: .95rem; }
-      .prova-dias-num.hoje { font-size: .78rem; }
-      .prova-date-col { width: 58px; padding: 12px 4px; }
-      .prova-date-col .pd-day { font-size: 1.25rem; }
-      .prova-date-col .pd-range { font-size: .85rem; }
-      .prova-date-col--cross .pd-cross { font-size: .68rem; }
-      .prova-info { padding: 12px 10px; }
-      .prova-nome { font-size: .92rem; }
     }
-
-    /* ===== MODAL DE PROVA ===== */
-    .prova-overlay {
-      position: fixed; inset: 0; z-index: 1000;
-      background: rgba(10,30,18,.55); backdrop-filter: blur(3px);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-      opacity: 0; pointer-events: none; transition: opacity .22s;
-    }
-    .prova-overlay.aberto { opacity: 1; pointer-events: all; }
-    .prova-modal {
-      background: var(--surface); border-radius: var(--r-lg); width: 100%; max-width: 480px;
-      max-height: 90vh; overflow-y: auto;
-      box-shadow: 0 24px 60px rgba(10,30,18,.25);
-      border-top: 5px solid var(--pm-color, var(--verde));
-      transform: translateY(20px) scale(.97);
-      transition: transform .25s cubic-bezier(.34,1.56,.64,1);
-    }
-    .prova-overlay.aberto .prova-modal { transform: translateY(0) scale(1); }
-
-    .pm-header {
-      padding: 20px 20px 16px; display: flex; align-items: flex-start;
-      justify-content: space-between; gap: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .pm-header-left { display: flex; flex-direction: column; gap: 7px; }
-    .pm-badge {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 11px; border-radius: var(--r-full); font-size: .7rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: .04em;
-      background: color-mix(in srgb, var(--pm-color) 12%, #fff);
-      color: var(--pm-color); align-self: flex-start;
-    }
-    .pm-titulo { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; line-height: 1.3; color: var(--text); word-break: break-word; overflow-wrap: break-word; }
-    .pm-fase   { font-size: .82rem; font-weight: 600; color: var(--text-soft); word-break: break-word; }
-    .pm-close {
-      background: var(--bg); border: none; border-radius: var(--r-sm); width: 32px; height: 32px;
-      cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-      color: var(--text-soft); transition: background .18s, color .18s;
-    }
-    .pm-close:hover { background: #fee2e2; color: #b91c1c; }
-    .pm-close svg { width: 16px; height: 16px; }
-
-    .pm-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
-
-    .pm-feminina-tag {
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
-      background: var(--rosa-bg); color: var(--rosa); border-radius: var(--r-sm);
-      font-size: .82rem; font-weight: 700; border: 1px solid #fbb6ce;
-    }
-
-    /* Bloco de período em destaque */
-    .pm-periodo {
-      display: flex; align-items: center; gap: 14px;
-      background: color-mix(in srgb, var(--pm-color) 8%, #fff);
-      border: 1.5px solid color-mix(in srgb, var(--pm-color) 22%, transparent);
-      border-radius: var(--r-sm); padding: 14px 16px;
-    }
-    .pm-periodo-icon { font-size: 1.6rem; flex-shrink: 0; }
-    .pm-periodo-info { display: flex; flex-direction: column; gap: 2px; }
-    .pm-periodo-label { font-size: .65rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-soft); font-weight: 700; }
-    .pm-periodo-valor { font-size: 1rem; font-weight: 800; color: var(--pm-color); line-height: 1.2; }
-    .pm-periodo-dias  { font-size: .74rem; font-weight: 600; color: var(--text-soft); margin-top: 2px; }
-
-    /* Linhas de info */
-    .pm-row {
-      display: flex; align-items: flex-start; gap: 10px;
-      background: var(--bg); border-radius: var(--r-sm); padding: 10px 12px;
-    }
-    .pm-row svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--pm-color); margin-top: 1px; }
-    .pm-row-content { display: flex; flex-direction: column; gap: 1px; }
-    .pm-row-label { font-size: .67rem; color: var(--text-soft); font-weight: 500; }
-    .pm-row-value { font-size: .88rem; font-weight: 600; color: var(--text); word-break: break-word; overflow-wrap: break-word; }
-
-    /* Badge de status temporal */
-    .pm-status {
-      display: flex; align-items: center; gap: 8px;
-      border-radius: var(--r-sm); padding: 10px 14px;
-      font-size: .84rem; font-weight: 700;
-    }
-    .pm-status.futuro   { background: var(--aberta-bg);   color: var(--aberta);   }
-    .pm-status.breve    { background: #fef3c7;             color: #92400e;         }
-    .pm-status.hoje     { background: var(--urgente-bg);   color: var(--urgente);  }
-    .pm-status.passado  { background: var(--encerrada-bg); color: var(--encerrada);}
-
-    /* Grade início → fim no modal de prova */
-    .pm-periodo-grid {
-      display: flex; align-items: center; gap: 8px;
-    }
-    .pm-periodo-box {
-      flex: 1; background: var(--bg); border-radius: var(--r-sm);
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
-      border: 1.5px solid var(--border);
-    }
-    .pm-periodo-box.encerramento { border-color: color-mix(in srgb, var(--pm-color) 30%, transparent); }
-    .pm-periodo-box-label { font-size: .63rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-soft); }
-    .pm-periodo-box-val   { font-size: .96rem; font-weight: 800; color: var(--pm-color); line-height: 1.2; }
-    .pm-periodo-box-dia   { font-size: .68rem; color: var(--text-soft); }
-    .pm-periodo-arrow     { font-size: 1.1rem; color: var(--text-soft); flex-shrink: 0; }
 
     /* ===== VAGAS OLÍMPICAS ===== */
     /* Painel introdutório compartilhado por Vagas e Trilhas. */
@@ -1004,11 +837,9 @@
 .cal-chip-feminina:disabled { opacity: .55; cursor: default; }
 .cal-pendentes { margin-top: 6px; }
 .cal-pendentes summary { padding: 9px 0; color: var(--text); font-weight: 650; cursor: pointer; }
-.cal-pendentes .prova-list { margin-top: 8px; }
 #calStats { scroll-margin-top: 75px; }
 #calIrLista { display: none; align-self: flex-start; min-height: 36px; }
 #calIrLista:disabled { visibility: hidden; }
-#secaoCalendario .prova-dias-label { word-break: normal; }
 
 @media (max-width: 850px) {
   .cal-layout { grid-template-columns: 1fr; }
@@ -1019,7 +850,6 @@
   .cal-tipos .chip { justify-content: center; }
   .cal-tipos .chip, .cal-chip-feminina, .cal-atalhos .chip, .cal-atalhos select { min-height: 44px; }
   .cal-layout .cal-dia { min-height: 37px; }
-  #secaoCalendario .prova-nome { overflow-wrap: anywhere; }
 }
 
     /* Cabeçalhos e molduras das áreas de consulta. */
@@ -1062,21 +892,19 @@
     .cal-layout .cal-dia { border-color: var(--border); min-height: clamp(36px, 3.7vw, 53px); }
     .cal-layout .cal-dia.selecionado { border-color: var(--verde); }
     .cal-layout .cal-dia.hoje { border-color: var(--dourado); }
-    .cal-layout .prova-card { border: 1px solid var(--border); border-left: 3px solid var(--pc, var(--verde)); box-shadow: none; }
-    .cal-layout .prova-card:hover { transform: none; box-shadow: var(--shadow); border-color: var(--controle); border-left-color: var(--pc, var(--verde)); }
     .cal-layout .cal-empty { padding: 22px 10px; }
     .cal-layout .cal-pendentes { border-top: 1px solid var(--border); }
     #gridVagas .area-badge.sigla-vaga { background: var(--dourado-lt); color: var(--dourado-texto); border-color: transparent; }
     #secaoVagas .tab-intro { background: var(--dourado-lt); border-left-color: var(--dourado); }
     #secaoTrilhas .tab-intro { background: #f2ebfd; border-left-color: var(--roxo-trilhas); }
-    .modal, .prova-modal { border-radius: var(--r-lg); }
+    .modal { border-radius: var(--r-lg); }
     .modal { max-width: 580px; }
     .modal-detalhe-texto { text-align: left; }
     #grid .card-top { flex-direction: column; gap: 9px; }
-    .modal-header, .pm-header { background: var(--verde-bg); }
-    .modal-header h2, .pm-titulo { font-size: clamp(1.2rem, 2.4vw, 1.65rem); }
-    .modal-badge, .pm-badge { color: var(--text); }
-    .modal-close, .pm-close { width: 42px; height: 42px; background: var(--surface); }
+    .modal-header { background: var(--verde-bg); }
+    .modal-header h2 { font-size: clamp(1.2rem, 2.4vw, 1.65rem); }
+    .modal-badge { color: var(--text); }
+    .modal-close { width: 42px; height: 42px; background: var(--surface); }
     .modal-link-btn { min-height: 42px; }
     .trilha-etapa-texto { background: var(--bg); border-radius: var(--r-sm); padding: 8px 10px; }
     @media (max-width: 560px) {
