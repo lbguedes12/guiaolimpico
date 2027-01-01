@@ -562,8 +562,6 @@
       display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
       margin-bottom: 24px;
     }
-    .cal-search-wrap { flex: 1; min-width: 180px; position: relative; }
-    .cal-search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-soft); width: 15px; height: 15px; }
     .cal-search {
       width: 100%; padding: 9px 12px 9px 34px; border: 1.5px solid var(--border);
       border-radius: var(--r-sm); font-size: .88rem; font-family: inherit;
@@ -948,17 +946,7 @@
        foco/inert já existente, sem duplicar a lógica de acessibilidade). */
     .modal-detalhes-btn { width: 100%; }
 
-    /* Box de detalhamento: logomarca opcional + texto corrido formatado
-       (parseTextoDetalhe) + botão de voltar ao conteúdo original do modal. */
-    .modal-detalhe-logo {
-      display: block; max-width: 120px; max-height: 72px; margin: 0 auto 4px;
-      object-fit: contain;
-    }
-    .modal-detalhe-logo-fallback {
-      display: flex; align-items: center; justify-content: center;
-      width: 64px; height: 64px; margin: 0 auto 4px; border-radius: 50%;
-      font-size: 1.8rem;
-    }
+    /* Detalhamento com texto formatado e botão de voltar à ficha. */
     .modal-detalhe-texto {
       font-size: .88rem; line-height: 1.65; color: var(--text); text-align: justify;
       background: var(--bg); border-radius: var(--r-md); padding: 16px 18px;
