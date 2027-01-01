@@ -10,6 +10,12 @@
 - Consulte o `README.md` para executar o projeto e use o banco D1 local nos testes de desenvolvimento. Mantenha os dados de produção fora dessa rotina.
 - Na revisão de produção, confira primeiro o site oficial. Para mudanças de interface, siga o fluxo de design, responsividade e acessibilidade e verifique a implementação no navegador.
 
+## Commits e publicação
+
+- Ao concluir uma melhoria, revise o diff, execute as verificações pertinentes e, se passarem, faça o commit e o push para `origin/main` sem pedir nova autorização. Inclua apenas as alterações da tarefa e respeite pedidos explícitos para manter o trabalho local.
+- Só atualize a branch `producao` ou faça deploy após autorização explícita do usuário para aquela publicação. Essa autorização vale apenas para a versão aprovada. Use o fluxo pelo GitHub por padrão. O deploy direto pelo Wrangler exige autorização específica para essa via.
+- Para publicar pelo GitHub, confira se o conteúdo a enviar corresponde ao que foi aprovado. Se houver outras mudanças pendentes na `main`, isole a versão aprovada antes de avançar `producao`. O push para `origin/producao` aciona o deploy automático da Cloudflare. Acompanhe o resultado e verifique o domínio oficial.
+
 ## Uso obrigatório de skills
 
 - Antes de começar cada solicitação, classifique a tarefa e identifique as skills pertinentes pelo catálogo da sessão e pelos arquivos acessíveis. Selecione pela contribuição para o trabalho. Combine especialidades quando forem complementares e use cada skill pertinente mesmo quando houver uma alternativa mais rápida. Em tarefas sem impacto de interface, aplique as skills adequadas à demanda, se houver.
